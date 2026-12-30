@@ -1,4 +1,4 @@
-# Ren — by f69 Labs
+# Ren
 
 **A world of agents, working for you.** Ren is a deployable agentic-swarm orchestrator for organizations (or a single
 person). You talk to **Ren**, the orchestrator, in chat. Ren delegates work to a swarm of specialist agents —
