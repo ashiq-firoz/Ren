@@ -1,0 +1,606 @@
+{
+  "version": "2026.11.07",
+  "currency": "INR",
+  "apps": [
+    {
+      "id": "flipkart",
+      "name": "Flipkart",
+      "category": "consumer",
+      "kind": "shopping",
+      "url": "https://www.flipkart.com",
+      "domains": [
+        "flipkart.com",
+        "dl.flipkart.com"
+      ],
+      "brandColor": "#2874F0",
+      "confidence": "F",
+      "webSupport": "full",
+      "source": "[1][2]",
+      "notes": "Full shopping on web: browse, search, cart, checkout, COD, EMI, order tracking (PWA since 2015). Native app has app-only discounts. Sign-in at /login (OTP) is handed to you.",
+      "integration": {
+        "mode": "web",
+        "userAgent": "mobile"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://www.flipkart.com/account/login?ret=/",
+        "verified": true,
+        "note": "Opens Flipkart's own login page (mobile number + OTP)."
+      },
+      "handoff": {
+        "androidPackage": "com.flipkart.android",
+        "links": {
+          "search": {
+            "template": "https://www.flipkart.com/search?q={query}",
+            "params": {
+              "query": "product search"
+            },
+            "verified": true
+          },
+          "orders": {
+            "template": "https://www.flipkart.com/account/orders",
+            "verified": false
+          }
+        }
+      }
+    },
+    {
+      "id": "amazon_in",
+      "name": "Amazon.in",
+      "category": "consumer",
+      "kind": "shopping",
+      "url": "https://www.amazon.in",
+      "domains": [
+        "amazon.in"
+      ],
+      "brandColor": "#FF9900",
+      "confidence": "F",
+      "webSupport": "full",
+      "source": "[2]",
+      "notes": "Full web shopping: search, cart, checkout, Amazon Pay, order tracking, returns. Sign-in (/ap/signin, /ax/claim) is handed to you. Bot checks can appear; they're shown to you, never solved by the agent.",
+      "integration": {
+        "mode": "web",
+        "userAgent": "mobile"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://www.amazon.in/gp/sign-in.html",
+        "verified": true,
+        "note": "Opens Amazon.in's Sign in page."
+      },
+      "handoff": {
+        "androidPackage": "in.amazon.mShop.android.shopping",
+        "links": {
+          "search": {
+            "template": "https://www.amazon.in/s?k={query}",
+            "params": {
+              "query": "product search"
+            },
+            "verified": true
+          },
+          "orders": {
+            "template": "https://www.amazon.in/gp/css/order-history",
+            "verified": false
+          }
+        }
+      }
+    },
+    {
+      "id": "swiggy",
+      "name": "Swiggy",
+      "category": "consumer",
+      "kind": "food_delivery",
+      "url": "https://www.swiggy.com",
+      "domains": [
+        "swiggy.com"
+      ],
+      "brandColor": "#FC8019",
+      "confidence": "E",
+      "webSupport": "partial",
+      "source": "[1][2]",
+      "notes": "Estimate — not guaranteed web-functional. Restaurant browsing and search load on the web (verified 1 Nov 2026); logged-in web ordering is not verified, and the app is primary. If checkout stalls, the agent hands off to the Swiggy app with the search prefilled. Swiggy runs an official MCP server (OAuth) — the planned API route.",
+      "integration": {
+        "mode": "web",
+        "userAgent": "mobile",
+        "fallback": "handoff",
+        "officialApi": "https://mcp.swiggy.com/food"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://www.swiggy.com/auth",
+        "verified": true,
+        "note": "Opens Swiggy's login page (phone number + OTP)."
+      },
+      "handoff": {
+        "androidPackage": "in.swiggy.android",
+        "links": {
+          "search": {
+            "template": "https://www.swiggy.com/search?query={query}",
+            "params": {
+              "query": "dish or restaurant"
+            },
+            "verified": true
+          },
+          "open": {
+            "template": "https://www.swiggy.com/",
+            "verified": true
+          }
+        }
+      }
+    },
+    {
+      "id": "swiggy_instamart",
+      "name": "Swiggy Instamart",
+      "category": "consumer",
+      "kind": "grocery",
+      "url": "https://www.swiggy.com/instamart",
+      "domains": [
+        "swiggy.com"
+      ],
+      "brandColor": "#FC8019",
+      "confidence": "U",
+      "webSupport": "limited",
+      "source": "[2]",
+      "notes": "Uncertain — do not present as web-functional. The web storefront sat behind a bot challenge during verification, and Instamart has been a standalone app since Jan 2025, so the agent builds the list and hands off to the Instamart app.",
+      "integration": {
+        "mode": "handoff",
+        "userAgent": "mobile",
+        "officialApi": "https://mcp.swiggy.com/im"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://www.swiggy.com/auth",
+        "verified": true,
+        "note": "Instamart uses your Swiggy account — this opens Swiggy's login page."
+      },
+      "handoff": {
+        "androidPackage": "in.swiggy.android.instamart",
+        "links": {
+          "search": {
+            "template": "https://www.swiggy.com/instamart/search?query={query}",
+            "params": {
+              "query": "grocery item"
+            },
+            "verified": false
+          },
+          "open": {
+            "template": "https://www.swiggy.com/instamart",
+            "verified": true
+          }
+        }
+      }
+    },
+    {
+      "id": "zomato",
+      "name": "Zomato",
+      "category": "consumer",
+      "kind": "food_delivery",
+      "url": "https://www.zomato.com",
+      "domains": [
+        "zomato.com"
+      ],
+      "brandColor": "#E23744",
+      "confidence": "E",
+      "webSupport": "partial",
+      "source": "[1][2]",
+      "notes": "Estimate — not guaranteed web-functional. Restaurant discovery and delivery listings load on the web (verified 1 Nov 2026); logged-in web checkout is not verified. Falls back to the Zomato app. Zomato publishes an official MCP server — the planned API route.",
+      "integration": {
+        "mode": "web",
+        "userAgent": "mobile",
+        "fallback": "handoff",
+        "officialApi": "Zomato MCP server (github.com/Zomato/mcp-server-manifest)"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://www.zomato.com/login",
+        "verified": true,
+        "note": "Opens Zomato's login page."
+      },
+      "handoff": {
+        "androidPackage": "com.application.zomato",
+        "links": {
+          "dish": {
+            "template": "https://www.zomato.com/{city}/delivery/dish-{dish}",
+            "params": {
+              "city": "city slug, e.g. bangalore",
+              "dish": "dish slug, e.g. biryani"
+            },
+            "verified": true
+          },
+          "search": {
+            "template": "https://www.zomato.com/{city}/delivery?q={query}",
+            "params": {
+              "city": "city slug",
+              "query": "dish or restaurant"
+            },
+            "verified": false
+          },
+          "open": {
+            "template": "https://www.zomato.com/",
+            "verified": true
+          }
+        }
+      }
+    },
+    {
+      "id": "blinkit",
+      "name": "Blinkit",
+      "category": "consumer",
+      "kind": "grocery",
+      "url": "https://blinkit.com",
+      "domains": [
+        "blinkit.com"
+      ],
+      "brandColor": "#F8CB46",
+      "confidence": "F",
+      "webSupport": "full",
+      "source": "[2]",
+      "notes": "Orders can be placed from a web browser (Blinkit FAQ). Needs a delivery location set on the site; availability depends on the nearest store.",
+      "integration": {
+        "mode": "web",
+        "userAgent": "mobile"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://blinkit.com/",
+        "click": [
+          "Login",
+          "Log in",
+          "Login / Sign up",
+          "Account"
+        ],
+        "verified": false,
+        "note": "Blinkit has no login address — Rin opens the site and taps its Login button for you."
+      },
+      "handoff": {
+        "androidPackage": "com.grofers.customerapp",
+        "links": {
+          "search": {
+            "template": "https://blinkit.com/s/?q={query}",
+            "params": {
+              "query": "grocery item"
+            },
+            "verified": true
+          },
+          "cart": {
+            "template": "https://blinkit.com/cart",
+            "verified": false
+          }
+        }
+      }
+    },
+    {
+      "id": "zepto",
+      "name": "Zepto",
+      "category": "consumer",
+      "kind": "grocery",
+      "url": "https://www.zepto.com",
+      "domains": [
+        "zepto.com",
+        "zeptonow.com"
+      ],
+      "brandColor": "#5A189A",
+      "confidence": "E",
+      "webSupport": "partial",
+      "source": "[2]",
+      "notes": "Estimate. Zepto's terms name the website as a platform, but the storefront answered verification with a bot challenge. Falls back to the Zepto app.",
+      "integration": {
+        "mode": "web",
+        "userAgent": "mobile",
+        "fallback": "handoff"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://www.zepto.com/",
+        "click": [
+          "Login",
+          "Log in",
+          "Login / Sign up",
+          "Profile"
+        ],
+        "verified": false,
+        "note": "Zepto has no login address — Rin opens the site and taps its Login button for you."
+      },
+      "handoff": {
+        "androidPackage": "com.zeptoconsumerapp",
+        "links": {
+          "search": {
+            "template": "https://www.zepto.com/search?query={query}",
+            "params": {
+              "query": "grocery item"
+            },
+            "verified": false
+          }
+        }
+      }
+    },
+    {
+      "id": "bigbasket",
+      "name": "BigBasket",
+      "category": "consumer",
+      "kind": "grocery",
+      "url": "https://www.bigbasket.com",
+      "domains": [
+        "bigbasket.com"
+      ],
+      "brandColor": "#84C225",
+      "confidence": "E",
+      "webSupport": "full",
+      "source": "[2]",
+      "notes": "Estimate. Web search pages load (client-rendered); grocery ordering on the web is long-standing but not re-verified.",
+      "integration": {
+        "mode": "web",
+        "userAgent": "mobile"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://www.bigbasket.com/auth/login/",
+        "verified": true,
+        "note": "Opens BigBasket's login page."
+      },
+      "handoff": {
+        "androidPackage": "com.bigbasket.mobileapp",
+        "links": {
+          "search": {
+            "template": "https://www.bigbasket.com/ps/?q={query}",
+            "params": {
+              "query": "grocery item"
+            },
+            "verified": false
+          }
+        }
+      }
+    },
+    {
+      "id": "makemytrip",
+      "name": "MakeMyTrip",
+      "category": "consumer",
+      "kind": "travel",
+      "url": "https://www.makemytrip.com",
+      "domains": [
+        "makemytrip.com"
+      ],
+      "brandColor": "#E8392D",
+      "confidence": "F",
+      "webSupport": "full",
+      "source": "[2]",
+      "notes": "Flights, hotels, trains and buses book on the web. Bot protection is common; challenges are shown to you. Fares change fast — the agent confirms the final fare with you before booking.",
+      "integration": {
+        "mode": "web",
+        "userAgent": "mobile"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://www.makemytrip.com/login/page/",
+        "click": [
+          "Login",
+          "Login or Create Account"
+        ],
+        "verified": true,
+        "note": "Opens MakeMyTrip's login page."
+      },
+      "handoff": {
+        "androidPackage": "com.makemytrip",
+        "links": {
+          "flights": {
+            "template": "https://www.makemytrip.com/flight/search?itinerary={from}-{to}-{date}&tripType=O&paxType=A-{adults}_C-0_I-0&intl=false&cabinClass=E&lang=eng",
+            "params": {
+              "from": "IATA code, e.g. DEL",
+              "to": "IATA code, e.g. BOM",
+              "date": "DD/MM/YYYY",
+              "adults": "number of adults"
+            },
+            "verified": true
+          },
+          "hotels": {
+            "template": "https://www.makemytrip.com/hotels/",
+            "verified": true
+          }
+        }
+      }
+    },
+    {
+      "id": "uber",
+      "name": "Uber",
+      "category": "consumer",
+      "kind": "ride_hailing",
+      "url": "https://m.uber.com",
+      "domains": [
+        "uber.com",
+        "m.uber.com"
+      ],
+      "brandColor": "#000000",
+      "confidence": "F",
+      "webSupport": "full",
+      "source": "[1][2]",
+      "notes": "Web ride booking: request rides, price estimates, schedule up to 90 days ahead. m.uber.com loads in India (1 Nov 2026). Sign-in at auth.uber.com is handed to you.",
+      "integration": {
+        "mode": "web",
+        "userAgent": "mobile"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://auth.uber.com/v2/?next_url=https%3A%2F%2Fm.uber.com%2Fgo%2Fhome",
+        "verified": true,
+        "note": "Opens Uber's sign-in page (auth.uber.com), then returns to m.uber.com."
+      },
+      "handoff": {
+        "androidPackage": "com.ubercab",
+        "links": {
+          "ride": {
+            "template": "https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]={dropoff}",
+            "params": {
+              "dropoff": "destination address"
+            },
+            "verified": true
+          }
+        }
+      }
+    },
+    {
+      "id": "ola",
+      "name": "Ola",
+      "category": "consumer",
+      "kind": "ride_hailing",
+      "url": "https://book.olacabs.com",
+      "domains": [
+        "olacabs.com",
+        "book.olacabs.com"
+      ],
+      "brandColor": "#1C1C1C",
+      "confidence": "E",
+      "webSupport": "partial",
+      "source": "[1][2]",
+      "notes": "Estimate — not guaranteed web-functional. book.olacabs.com loads and Ola documents a web booking link for India, but booking through it was not tested; the app is the primary channel.",
+      "integration": {
+        "mode": "web",
+        "userAgent": "mobile",
+        "fallback": "handoff"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://book.olacabs.com/",
+        "click": [
+          "Login",
+          "Log in",
+          "Sign in"
+        ],
+        "verified": false,
+        "note": "Ola's web booking has no login address — Rin opens it and taps Login for you."
+      },
+      "handoff": {
+        "androidPackage": "com.olacabs.customer",
+        "links": {
+          "ride": {
+            "template": "https://book.olacabs.com/?lat={lat}&lng={lng}&drop_lat={drop_lat}&drop_lng={drop_lng}&drop_name={drop_name}&dsw=yes",
+            "params": {
+              "lat": "pickup latitude",
+              "lng": "pickup longitude",
+              "drop_lat": "drop latitude",
+              "drop_lng": "drop longitude",
+              "drop_name": "drop label"
+            },
+            "verified": true
+          },
+          "open": {
+            "template": "https://book.olacabs.com/",
+            "verified": true
+          }
+        }
+      }
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "category": "consumer",
+      "kind": "streaming",
+      "url": "https://www.netflix.com",
+      "domains": [
+        "netflix.com"
+      ],
+      "brandColor": "#E50914",
+      "confidence": "F",
+      "webSupport": "full",
+      "source": "[1]",
+      "notes": "Full web streaming; downloads are app-only. The agent finds titles and opens them in the Netflix app.",
+      "integration": {
+        "mode": "handoff",
+        "userAgent": "mobile"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://www.netflix.com/in/login",
+        "verified": true,
+        "note": "Opens Netflix's Sign In page."
+      },
+      "handoff": {
+        "androidPackage": "com.netflix.mediaclient",
+        "links": {
+          "search": {
+            "template": "https://www.netflix.com/search?q={query}",
+            "params": {
+              "query": "title"
+            },
+            "verified": true
+          }
+        }
+      }
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "category": "consumer",
+      "kind": "streaming",
+      "url": "https://m.youtube.com",
+      "domains": [
+        "youtube.com",
+        "m.youtube.com",
+        "youtu.be"
+      ],
+      "brandColor": "#FF0000",
+      "confidence": "F",
+      "webSupport": "full",
+      "source": "[1]",
+      "notes": "Full web functionality. Searching works signed out; Google blocks sign-in inside embedded WebViews, so playback and your library open in the YouTube app.",
+      "integration": {
+        "mode": "handoff",
+        "userAgent": "mobile"
+      },
+      "signIn": {
+        "method": "app",
+        "verified": true,
+        "note": "Google blocks sign-in inside other apps' browsers, so Rin opens YouTube in its own app, where you are already signed in."
+      },
+      "handoff": {
+        "androidPackage": "com.google.android.youtube",
+        "links": {
+          "search": {
+            "template": "https://www.youtube.com/results?search_query={query}",
+            "params": {
+              "query": "video search"
+            },
+            "verified": true
+          }
+        }
+      }
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "category": "consumer",
+      "kind": "music",
+      "url": "https://open.spotify.com",
+      "domains": [
+        "open.spotify.com",
+        "spotify.com"
+      ],
+      "brandColor": "#1DB954",
+      "confidence": "F",
+      "webSupport": "full",
+      "source": "[1]",
+      "notes": "Web player: browse, play, playlists, podcasts; offline needs the app. The agent searches and opens music in Spotify.",
+      "integration": {
+        "mode": "handoff",
+        "userAgent": "mobile"
+      },
+      "signIn": {
+        "method": "web",
+        "url": "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F",
+        "verified": true,
+        "note": "Opens Spotify's log-in page, then returns to the web player."
+      },
+      "handoff": {
+        "androidPackage": "com.spotify.music",
+        "links": {
+          "search": {
+            "template": "https://open.spotify.com/search/{query}",
+            "params": {
+              "query": "song, artist or podcast"
+            },
+            "verified": true
+          }
+        }
+      }
+    }
+  ]
+}

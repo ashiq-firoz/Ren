@@ -1,0 +1,892 @@
+{
+ "source": "Ren by f69 Labs (backend/app/skills/builtin.py, backend/app/agents/defaults.py)",
+ "copied_by": "mobile/tool/sync_assets.py",
+ "skills": [
+  {
+   "slug": "prepare-meeting",
+   "name": "Prepare meeting brief",
+   "category": "productivity",
+   "description": "A one-page briefing for an upcoming meeting: context, attendees, history, talking points.",
+   "specialist": "executive-assistant",
+   "inputs": [
+    {
+     "key": "meeting",
+     "label": "Meeting (title or description)",
+     "type": "text",
+     "required": true,
+     "placeholder": "Q3 review with Acme"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "attendees",
+     "label": "Attendees",
+     "type": "text",
+     "required": false,
+     "placeholder": "names or emails"
+    }
+   ],
+   "instructions": "1. Find the calendar event (calendar_search / calendar_list around the date) and read its details.\n2. Search recent email threads with the attendees and on the topic (email_search); extract open items and commitments.\n3. Search the knowledge base for related documents (rag_search) — previous minutes, proposals, account plans.\n4. For external attendees, look up their role and company briefly (search_web).\n5. Write the brief: Purpose & desired outcome · Attendees (role, stance, last interaction) · Background & history ·\n   Open items / commitments · Key numbers · Talking points (3–5) · Questions to ask · Risks.\n6. Save as output/meeting-brief-<short-name>.docx and summarise the top 3 points in your final answer.",
+   "ren_tools": [
+    "calendar",
+    "email",
+    "rag",
+    "search",
+    "documents"
+   ],
+   "phone_tools": [
+    "Outlook / Gmail in the browser or the user's mail app (no inbox API on the phone)",
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)",
+    "schedule_reminder (no calendar API on the phone)",
+    "web_search / web_read"
+   ]
+  },
+  {
+   "slug": "research-company",
+   "name": "Research a company",
+   "category": "research",
+   "description": "Company profile: business model, products, customers, financials, leadership, news, risks.",
+   "specialist": "research-analyst",
+   "inputs": [
+    {
+     "key": "company",
+     "label": "Company",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "focus",
+     "label": "Focus",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Full profile",
+      "Competitive position",
+      "Financials",
+      "Recent news",
+      "Partnership fit"
+     ]
+    }
+   ],
+   "instructions": "1. Check the knowledge base for any existing internal notes on the company (rag_search).\n2. Search the web: official site, about/investor pages, recent news (search_news), funding/financials, leadership.\n3. Fetch and read the most informative pages (search_fetch); note publication dates.\n4. Build the profile: Snapshot (HQ, size, founded, funding/revenue) · Business model & products · Customers & markets ·\n   Leadership · Recent developments (last 12 months) · Competitive landscape · Risks & red flags · Relevance to us.\n5. Cite every non-obvious fact with its URL. Save as output/company-<name>.docx.",
+   "ren_tools": [
+    "search",
+    "browser",
+    "rag",
+    "documents"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)",
+    "web_read or the agent browser (browser_open/read)",
+    "web_search / web_read"
+   ]
+  },
+  {
+   "slug": "competitive-analysis",
+   "name": "Competitive analysis",
+   "category": "research",
+   "description": "Compare competitors on positioning, pricing, features, strengths and weaknesses.",
+   "specialist": "research-analyst",
+   "inputs": [
+    {
+     "key": "product",
+     "label": "Our product / company",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "competitors",
+     "label": "Competitors (optional)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "market",
+     "label": "Market / segment",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "instructions": "1. Read internal positioning/product docs (rag_search) to understand our offering.\n2. If competitors aren't given, identify the top 3–5 from web research.\n3. For each: positioning, target customers, pricing (public), key features, recent moves, strengths, weaknesses.\n4. Produce a comparison matrix (output/competitive-matrix.xlsx) and a brief (output/competitive-analysis.docx) with\n   implications and recommended responses. Cite sources.",
+   "ren_tools": [
+    "search",
+    "browser",
+    "rag",
+    "sheets",
+    "documents"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)",
+    "save_note with a Markdown table",
+    "web_read or the agent browser (browser_open/read)",
+    "web_search / web_read"
+   ]
+  },
+  {
+   "slug": "review-contract",
+   "name": "Review a contract",
+   "category": "legal",
+   "description": "Clause-by-clause review with obligations, risks and proposed redlines against company standards.",
+   "specialist": "legal-reviewer",
+   "inputs": [
+    {
+     "key": "document",
+     "label": "Contract (workspace path or document name)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "perspective",
+     "label": "We are the",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Customer",
+      "Vendor",
+      "Partner"
+     ]
+    },
+    {
+     "key": "focus",
+     "label": "Special focus (optional)",
+     "type": "text",
+     "required": false,
+     "placeholder": "liability, data protection…"
+    }
+   ],
+   "instructions": "1. Read the full contract (fs_read / pdf_read / doc_read or rag_get_document).\n2. Retrieve the company's contracting standards / playbook from the knowledge base (rag_search_structured).\n3. Extract: parties, term & renewal, scope, fees & payment, SLAs, liability caps, indemnities, IP, confidentiality,\n   data protection, termination, governing law, assignment, notices.\n4. For each risky clause: quote it with section number, explain the risk, rate High/Medium/Low, propose a redline.\n5. List obligations and deadlines in a table. Save output/contract-review-<name>.docx. Note: not formal legal advice.",
+   "ren_tools": [
+    "rag",
+    "documents",
+    "pdf",
+    "filesystem"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)",
+    "save_note / read_note",
+    "web_read"
+   ]
+  },
+  {
+   "slug": "reconcile-accounts",
+   "name": "Reconcile accounts",
+   "category": "finance",
+   "description": "Match two ledgers/statements, explain every discrepancy and produce a reconciliation workbook.",
+   "specialist": "finance-analyst",
+   "inputs": [
+    {
+     "key": "file_a",
+     "label": "First file (e.g. bank statement)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "file_b",
+     "label": "Second file (e.g. ledger)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "key",
+     "label": "Matching key column",
+     "type": "text",
+     "required": false,
+     "placeholder": "reference / invoice no."
+    },
+    {
+     "key": "amount",
+     "label": "Amount column",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "instructions": "1. Profile both files (analytics_profile); confirm columns, currencies, date ranges.\n2. Run analytics_reconcile on the key and amount columns; also try fuzzy matching on date+amount for unmatched rows.\n3. Categorise differences: missing in A, missing in B, amount mismatch, timing difference, duplicates.\n4. Produce output/reconciliation.xlsx (Summary, Matched, Unmatched, Differences sheets) and explain the net variance.",
+   "ren_tools": [
+    "analytics",
+    "sheets",
+    "documents"
+   ],
+   "phone_tools": [
+    "calculate",
+    "save_note (Markdown)",
+    "save_note with a Markdown table"
+   ]
+  },
+  {
+   "slug": "month-end-close",
+   "name": "Month-end close status",
+   "category": "finance",
+   "description": "Close checklist with status, blockers and owners, using the company's close procedures.",
+   "specialist": "finance-analyst",
+   "inputs": [
+    {
+     "key": "month",
+     "label": "Month",
+     "type": "text",
+     "required": true,
+     "placeholder": "September 2026"
+    },
+    {
+     "key": "entity",
+     "label": "Entity / business unit",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "instructions": "1. Retrieve the month-end close procedure from the knowledge base.\n2. Build the checklist (accruals, prepaids, revenue recognition, bank recs, intercompany, fixed assets, payroll, reviews).\n3. Check any provided workbooks/trackers for completion status; flag missing reconciliations or variances >5%.\n4. Output output/close-status-<month>.xlsx and a short RAG-status summary with blockers and owners.",
+   "ren_tools": [
+    "rag",
+    "sheets",
+    "analytics",
+    "documents",
+    "pm"
+   ],
+   "phone_tools": [
+    "calculate",
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)",
+    "save_note with a Markdown table",
+    "save_note with a checklist"
+   ]
+  },
+  {
+   "slug": "board-deck",
+   "name": "Board / exec deck",
+   "category": "communications",
+   "description": "A 10–12 slide executive deck: highlights, KPIs with charts, risks, asks.",
+   "specialist": "communications-writer",
+   "inputs": [
+    {
+     "key": "period",
+     "label": "Period",
+     "type": "text",
+     "required": true,
+     "placeholder": "Q3 2026"
+    },
+    {
+     "key": "highlights",
+     "label": "Key messages",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "metrics",
+     "label": "Metrics file (optional)",
+     "type": "text",
+     "required": false,
+     "placeholder": "shared/finance/q3-kpis.xlsx"
+    }
+   ],
+   "instructions": "1. Gather inputs: metrics file (analytics_profile/query), knowledge base updates, provided highlights.\n2. If numbers need analysis, delegate to the Data Analyst (agent_delegate with wait=true) for charts.\n3. Storyline: Title · Executive summary · KPI dashboard · Wins · Financials · Customers · Product · People · Risks ·\n   Priorities next period · Asks/decisions.\n4. Build the deck with ppt_create (one idea per slide, takeaway titles, native charts). Save output/<period>-deck.pptx.",
+   "ren_tools": [
+    "slides",
+    "analytics",
+    "rag",
+    "documents",
+    "agents"
+   ],
+   "phone_tools": [
+    "calculate",
+    "not needed (one agent)",
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)"
+   ]
+  },
+  {
+   "slug": "process-invoice",
+   "name": "Process an invoice",
+   "category": "finance",
+   "description": "Extract invoice data, validate totals and policy, and prepare an AP entry — never pays.",
+   "specialist": "finance-analyst",
+   "inputs": [
+    {
+     "key": "invoice",
+     "label": "Invoice file",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "po_file",
+     "label": "PO / vendor list (optional)",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "instructions": "1. Extract text/tables (pdf_read, pdf_extract_tables) or use vision_ocr for scans.\n2. Capture vendor, invoice no., dates, currency, line items, tax, totals, bank details (mask account numbers).\n3. Validate arithmetic, duplicates (same vendor+number), PO match if provided, and AP policy from the knowledge base.\n4. Append a row to output/ap-register.xlsx and report anomalies. Never initiate payments.",
+   "ren_tools": [
+    "pdf",
+    "vision",
+    "sheets",
+    "rag"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note with a Markdown table",
+    "web_read"
+   ]
+  },
+  {
+   "slug": "weekly-status",
+   "name": "Weekly status report",
+   "category": "operations",
+   "description": "RAG-status weekly report from project tools and team channels.",
+   "specialist": "operations-manager",
+   "inputs": [
+    {
+     "key": "project",
+     "label": "Project / team",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "week",
+     "label": "Week of",
+     "type": "date",
+     "required": false
+    }
+   ],
+   "instructions": "1. Pull completed, in-progress and blocked items from the PM tool (pm_search) for the week.\n2. Scan team channels for decisions and risks (chat_find_decisions, chat_find_action_items) if connected.\n3. Write: Overall status (R/A/G) · Highlights · Completed · Next week · Risks & mitigations · Decisions needed.\n4. Save output/status-<project>-<week>.docx; offer to post to the team channel (requires approval).",
+   "ren_tools": [
+    "pm",
+    "chat",
+    "documents",
+    "rag"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)",
+    "save_note with a checklist"
+   ]
+  },
+  {
+   "slug": "draft-customer-email",
+   "name": "Draft customer email",
+   "category": "communications",
+   "description": "A polished customer email saved as a draft for your review.",
+   "specialist": "communications-writer",
+   "inputs": [
+    {
+     "key": "recipient",
+     "label": "Recipient",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "purpose",
+     "label": "Purpose",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "points",
+     "label": "Key points",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "tone",
+     "label": "Tone",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Warm",
+      "Formal",
+      "Concise",
+      "Apologetic"
+     ]
+    }
+   ],
+   "instructions": "1. Check CRM/knowledge base for account context and any relevant policy or pricing documents.\n2. Draft: clear subject, purpose in the first sentence, key points, specific next step, sign-off.\n3. Respect policies: no unapproved commitments or pricing. Save with email_create_draft (do not send).",
+   "ren_tools": [
+    "email",
+    "rag",
+    "crm"
+   ],
+   "phone_tools": [
+    "Outlook / Gmail in the browser or the user's mail app (no inbox API on the phone)",
+    "recall_memory and list_notes/read_note"
+   ]
+  },
+  {
+   "slug": "policy-qa",
+   "name": "Policy Q&A",
+   "category": "knowledge",
+   "description": "Precise answer from company documents with section-level citations.",
+   "specialist": "knowledge-librarian",
+   "inputs": [
+    {
+     "key": "question",
+     "label": "Question",
+     "type": "textarea",
+     "required": true
+    }
+   ],
+   "instructions": "1. Use rag_search_structured to locate the exact leaf sections (STAIR), then rag_search for supporting chunks.\n2. Answer with quotes of the governing wording and [n] citations including the breadcrumb.\n3. If documents conflict or don't cover it, say so explicitly and suggest who could confirm.",
+   "ren_tools": [
+    "rag"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note"
+   ]
+  },
+  {
+   "slug": "summarize-documents",
+   "name": "Summarize documents",
+   "category": "knowledge",
+   "description": "Executive summary of one or more documents for a given audience.",
+   "specialist": "knowledge-librarian",
+   "inputs": [
+    {
+     "key": "documents",
+     "label": "Documents (names or paths)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "audience",
+     "label": "Audience",
+     "type": "text",
+     "required": false,
+     "placeholder": "leadership team"
+    }
+   ],
+   "instructions": "1. Load each document's structure (rag_get_document) and read the key sections.\n2. Summarise: purpose, key points, decisions/obligations, numbers, open questions — tailored to the audience.\n3. Cite sections. Save output/summary.docx.",
+   "ren_tools": [
+    "rag",
+    "documents"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)"
+   ]
+  },
+  {
+   "slug": "data-analysis-report",
+   "name": "Data analysis report",
+   "category": "data",
+   "description": "Profile a dataset, answer business questions with SQL and charts, write up insights.",
+   "specialist": "data-analyst",
+   "inputs": [
+    {
+     "key": "dataset",
+     "label": "Dataset path",
+     "type": "text",
+     "required": true,
+     "placeholder": "shared/sales/2026.csv"
+    },
+    {
+     "key": "questions",
+     "label": "Questions to answer",
+     "type": "textarea",
+     "required": true
+    }
+   ],
+   "instructions": "1. analytics_profile the dataset; note data-quality issues.\n2. Answer each question with analytics_query (DuckDB SQL); create 2–4 charts with analytics_visualize.\n3. Write output/analysis-report.docx: Executive summary · Data & method · Findings per question (chart + insight) ·\n   Recommendations · Caveats.",
+   "ren_tools": [
+    "analytics",
+    "sheets",
+    "documents"
+   ],
+   "phone_tools": [
+    "calculate",
+    "save_note (Markdown)",
+    "save_note with a Markdown table"
+   ]
+  },
+  {
+   "slug": "sales-call-prep",
+   "name": "Sales call prep",
+   "category": "sales",
+   "description": "Account context, stakeholders, news and talking points for a sales conversation.",
+   "specialist": "sales-specialist",
+   "inputs": [
+    {
+     "key": "account",
+     "label": "Account",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "contact",
+     "label": "Contact",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "goal",
+     "label": "Meeting goal",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "instructions": "1. CRM: account, deals, recent activities and tasks (crm_search_customer, crm_list_deals).\n2. Recent email threads with the account; company news from the web.\n3. Output: Account snapshot · Stakeholders · Open opportunities · Pain points · Talking points · Objections & answers · Next step.",
+   "ren_tools": [
+    "crm",
+    "search",
+    "rag",
+    "email"
+   ],
+   "phone_tools": [
+    "Outlook / Gmail in the browser or the user's mail app (no inbox API on the phone)",
+    "recall_memory and list_notes/read_note",
+    "web_search / web_read"
+   ]
+  },
+  {
+   "slug": "pipeline-review",
+   "name": "Pipeline review",
+   "category": "sales",
+   "description": "Pipeline by stage, slippage, risks and recommended actions.",
+   "specialist": "sales-specialist",
+   "inputs": [
+    {
+     "key": "period",
+     "label": "Period",
+     "type": "text",
+     "required": false,
+     "placeholder": "this quarter"
+    },
+    {
+     "key": "owner",
+     "label": "Owner / team (optional)",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "instructions": "1. crm_pipeline_summary and crm_list_deals for the period.\n2. Flag deals with no activity in 14+ days, past close dates, or missing next steps.\n3. Report: totals by stage, weighted forecast, top risks, recommended actions per deal. Save output/pipeline-review.xlsx.",
+   "ren_tools": [
+    "crm",
+    "analytics",
+    "documents"
+   ],
+   "phone_tools": [
+    "calculate",
+    "save_note (Markdown)"
+   ]
+  },
+  {
+   "slug": "onboarding-plan",
+   "name": "Onboarding plan",
+   "category": "hr",
+   "description": "A 30-60-90 day onboarding plan using company HR policies.",
+   "specialist": "operations-manager",
+   "inputs": [
+    {
+     "key": "role",
+     "label": "Role",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "start_date",
+     "label": "Start date",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "manager",
+     "label": "Manager",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "instructions": "1. Retrieve onboarding, IT and HR policies from the knowledge base.\n2. Build week-1 schedule, 30/60/90-day goals, training, accounts/tools access, key people to meet.\n3. Save output/onboarding-<role>.docx.",
+   "ren_tools": [
+    "rag",
+    "documents",
+    "calendar"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)",
+    "schedule_reminder (no calendar API on the phone)"
+   ]
+  },
+  {
+   "slug": "job-description",
+   "name": "Job description",
+   "category": "hr",
+   "description": "Inclusive, structured job description aligned with company levels.",
+   "specialist": "communications-writer",
+   "inputs": [
+    {
+     "key": "role",
+     "label": "Role",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "level",
+     "label": "Level",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "location",
+     "label": "Location / remote",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "instructions": "1. Check the knowledge base for career levels, benefits and values.\n2. Write: About us · The role · Responsibilities · Requirements (must/nice) · What we offer · Inclusive language.\n3. Save output/jd-<role>.docx.",
+   "ren_tools": [
+    "rag",
+    "search",
+    "documents"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)",
+    "web_search / web_read"
+   ]
+  },
+  {
+   "slug": "debug-application",
+   "name": "Debug an application",
+   "category": "engineering",
+   "description": "Reproduce, diagnose and fix a bug on a branch, with tests and a pull request.",
+   "specialist": "software-engineer",
+   "inputs": [
+    {
+     "key": "repo",
+     "label": "Repository (path or URL)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "symptom",
+     "label": "Symptom / error",
+     "type": "textarea",
+     "required": true
+    }
+   ],
+   "instructions": "1. Clone or open the repo (git_clone into projects/), read the relevant code and logs.\n2. Reproduce the issue with a failing test or script.\n3. Fix on a new branch with a minimal change; run tests and lint.\n4. Commit, push and open a PR (requires approval) with root cause, fix and testing notes.",
+   "ren_tools": [
+    "filesystem",
+    "shell",
+    "code",
+    "git",
+    "github"
+   ],
+   "phone_tools": [
+    "not available on the phone",
+    "reasoning only (no code execution on the phone)",
+    "save_note / read_note"
+   ]
+  },
+  {
+   "slug": "code-review",
+   "name": "Code review",
+   "category": "engineering",
+   "description": "Thorough review of a pull request: correctness, security, tests, readability.",
+   "specialist": "software-engineer",
+   "inputs": [
+    {
+     "key": "pr",
+     "label": "Pull request (URL or repo#number)",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "instructions": "1. github_get_pr with diff; read changed files in context.\n2. Check correctness, edge cases, security, performance, tests and naming.\n3. Post a review summary (github_review_pr — requires approval) or return the review as markdown.",
+   "ren_tools": [
+    "github",
+    "git",
+    "filesystem"
+   ],
+   "phone_tools": [
+    "save_note / read_note"
+   ]
+  },
+  {
+   "slug": "market-sizing",
+   "name": "Market sizing",
+   "category": "research",
+   "description": "TAM/SAM/SOM with transparent assumptions and sources.",
+   "specialist": "research-analyst",
+   "inputs": [
+    {
+     "key": "market",
+     "label": "Market",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "geography",
+     "label": "Geography",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "instructions": "1. Find credible top-down data points (reports, statistics) and a bottom-up approach.\n2. Build output/market-sizing.xlsx with assumptions, formulas, sources, and sensitivity (low/base/high).\n3. Summarise TAM/SAM/SOM with the key drivers.",
+   "ren_tools": [
+    "search",
+    "sheets",
+    "analytics",
+    "documents"
+   ],
+   "phone_tools": [
+    "calculate",
+    "save_note (Markdown)",
+    "save_note with a Markdown table",
+    "web_search / web_read"
+   ]
+  },
+  {
+   "slug": "inbox-triage",
+   "name": "Inbox triage",
+   "category": "productivity",
+   "description": "Categorise recent email, extract action items and draft replies (drafts only).",
+   "specialist": "executive-assistant",
+   "inputs": [
+    {
+     "key": "timeframe",
+     "label": "Timeframe",
+     "type": "text",
+     "required": false,
+     "placeholder": "last 24 hours"
+    }
+   ],
+   "instructions": "1. email_search for the timeframe; group into Urgent / Needs reply / FYI / Newsletters.\n2. Extract action items and deadlines (email_extract_action_items).\n3. Create reply drafts for Needs-reply items (email_create_draft). Summarise with links.",
+   "ren_tools": [
+    "email",
+    "calendar"
+   ],
+   "phone_tools": [
+    "Outlook / Gmail in the browser or the user's mail app (no inbox API on the phone)",
+    "schedule_reminder (no calendar API on the phone)"
+   ]
+  },
+  {
+   "slug": "meeting-minutes",
+   "name": "Meeting minutes",
+   "category": "productivity",
+   "description": "Minutes with decisions and action items from a recording or transcript.",
+   "specialist": "executive-assistant",
+   "inputs": [
+    {
+     "key": "source",
+     "label": "Recording or transcript path",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "instructions": "1. Transcribe audio (audio_transcribe) or read the transcript.\n2. Write minutes: attendees, agenda, discussion summary, decisions, action items (owner, due date).\n3. Save output/minutes.docx; offer to create tasks in the PM tool.",
+   "ren_tools": [
+    "audio",
+    "documents",
+    "pm"
+   ],
+   "phone_tools": [
+    "save_note (Markdown)",
+    "save_note with a checklist",
+    "the meeting listener transcript"
+   ]
+  },
+  {
+   "slug": "rfp-response",
+   "name": "RFP response draft",
+   "category": "sales",
+   "description": "Requirements matrix and first-draft answers from company knowledge.",
+   "specialist": "communications-writer",
+   "inputs": [
+    {
+     "key": "rfp",
+     "label": "RFP document",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "deadline",
+     "label": "Deadline",
+     "type": "date",
+     "required": false
+    }
+   ],
+   "instructions": "1. Extract every requirement/question into output/rfp-matrix.xlsx (id, requirement, owner, status).\n2. Draft answers from the knowledge base with citations; flag gaps needing SMEs.\n3. Save the draft response output/rfp-response.docx.",
+   "ren_tools": [
+    "rag",
+    "documents",
+    "sheets"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)",
+    "save_note with a Markdown table"
+   ]
+  },
+  {
+   "slug": "vendor-risk",
+   "name": "Vendor risk assessment",
+   "category": "legal",
+   "description": "Security, financial, compliance and reputational risk review of a vendor.",
+   "specialist": "legal-reviewer",
+   "inputs": [
+    {
+     "key": "vendor",
+     "label": "Vendor",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "service",
+     "label": "Service provided",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "instructions": "1. Research the vendor: security certifications (SOC 2, ISO 27001), breaches, financial health, litigation.\n2. Compare with the company's vendor policy in the knowledge base.\n3. Output a risk matrix with ratings and required mitigations (output/vendor-risk-<vendor>.docx).",
+   "ren_tools": [
+    "search",
+    "rag",
+    "documents"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note (Markdown)",
+    "web_search / web_read"
+   ]
+  },
+  {
+   "slug": "content-calendar",
+   "name": "Content calendar",
+   "category": "communications",
+   "description": "A month of content ideas with channels, formats and owners.",
+   "specialist": "communications-writer",
+   "inputs": [
+    {
+     "key": "goal",
+     "label": "Goal / theme",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "channels",
+     "label": "Channels",
+     "type": "text",
+     "required": false,
+     "placeholder": "LinkedIn, blog, newsletter"
+    }
+   ],
+   "instructions": "1. Review brand guidelines and past content in the knowledge base.\n2. Propose 12–20 pieces with title, angle, channel, format, CTA, date.\n3. Save output/content-calendar.xlsx.",
+   "ren_tools": [
+    "search",
+    "sheets",
+    "rag"
+   ],
+   "phone_tools": [
+    "recall_memory and list_notes/read_note",
+    "save_note with a Markdown table",
+    "web_search / web_read"
+   ]
+  }
+ ]
+}

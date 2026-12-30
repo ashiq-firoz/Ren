@@ -118,4 +118,8 @@ export const qk = {
   /** `{ job, runs }` */
   schedule: (id: string) => ["schedules", "detail", id] as const,
   schedulePreview: (params: SchedulePreviewParams) => ["schedule-preview", params] as const,
+
+  /** Day Trader desk (`DtDesk`) and its own chat (`{ messages }`). */
+  daytraderDesk: ["daytrader", "desk"] as const,
+  daytraderChat: ["daytrader", "chat"] as const,
 };

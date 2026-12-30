@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Cpu, KeyRound, Lock, Pencil, Plus, RefreshCw, Star, Trash2, XCircle, Zap } from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, Cpu, KeyRound, Lock, Pencil, Plus, RefreshCw, Search, Star, Trash2, XCircle, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { confirm, Dialog } from "@/components/ui/overlay";
 import { useProviderModels, useProviders } from "@/hooks/queries";
 import { api, errorMessage } from "@/lib/api";
 import { removeFromList, upsertInList } from "@/lib/cache";
-import { formatMs } from "@/lib/format";
+import { formatMs, formatNumber } from "@/lib/format";
 import { fallbackModelsOf, parseModelList } from "@/lib/providers";
 import { qk } from "@/lib/query-keys";
 import { toast } from "@/lib/toast";
@@ -30,6 +30,14 @@ const KINDS: {
   defaultModel?: string;
   keyPlaceholder?: string;
 }[] = [
+  {
+    value: "nvidia",
+    label: "NVIDIA",
+    baseUrl: "https://integrate.api.nvidia.com/v1",
+    needsKey: true,
+    defaultModel: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    keyPlaceholder: "nvapi-…",
+  },
   { value: "openrouter", label: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1", needsKey: true, defaultModel: "openai/gpt-4.1-mini", keyPlaceholder: "sk-or-…" },
   {
     value: "google",
@@ -50,16 +58,18 @@ const kindLabel = (k: ProviderKind) => kindMeta(k).label.split(" (")[0];
 
 function ProviderDialog({ provider, onClose }: { provider: Provider | null; onClose: () => void }) {
   const qc = useQueryClient();
-  const [kind, setKind] = useState<ProviderKind>(provider?.kind ?? "openrouter");
-  const [name, setName] = useState(provider?.name ?? "OpenRouter");
+  const [kind, setKind] = useState<ProviderKind>(provider?.kind ?? KINDS[0].value);
+  const [name, setName] = useState(provider?.name ?? KINDS[0].label);
   const [baseUrl, setBaseUrl] = useState(provider?.base_url ?? "");
   const [apiKey, setApiKey] = useState("");
   const [clearKey, setClearKey] = useState(false);
-  const [model, setModel] = useState(provider?.default_model ?? "");
+  const [model, setModel] = useState(provider?.default_model ?? KINDS[0].defaultModel ?? "");
   const [manualModel, setManualModel] = useState(false);
   const [tools, setTools] = useState(provider?.supports_tools ?? true);
   const [isDefault, setIsDefault] = useState(provider?.is_default ?? false);
   const [fallbacks, setFallbacks] = useState(fallbackModelsOf(provider).join(", "));
+  // NVIDIA: Nemotron reasons before answering unless told not to (extra.reasoning_effort = "none").
+  const [thinking, setThinking] = useState(provider?.extra?.reasoning_effort !== "none");
   const meta = kindMeta(kind);
   const kindChanged = !!provider && kind !== provider.kind;
   // A stored key only belongs to the provider type it was saved for.
@@ -119,6 +129,9 @@ function ProviderDialog({ provider, onClose }: { provider: Provider | null; onCl
         const rest = Object.fromEntries(Object.entries(provider?.extra ?? {}).filter(([k]) => k !== "fallback_models"));
         const list = parseModelList(fallbacks);
         body.extra = list.length ? { ...rest, fallback_models: list } : rest;
+      } else if (kind === "nvidia") {
+        const rest = Object.fromEntries(Object.entries(provider?.extra ?? {}).filter(([k]) => k !== "reasoning_effort"));
+        body.extra = thinking ? rest : { ...rest, reasoning_effort: "none" };
       }
       return provider ? api.patch<Provider>(`/providers/${provider.id}`, body) : api.post<Provider>("/providers", body);
     },
@@ -146,7 +159,7 @@ function ProviderDialog({ provider, onClose }: { provider: Provider | null; onCl
       open
       onOpenChange={(o) => !o && onClose()}
       title={provider ? `Edit ${provider.name}` : "Add model provider"}
-      description="Any OpenAI-compatible endpoint works: OpenRouter, Google AI Studio, OpenAI, vLLM or your own gateway."
+      description="Any OpenAI-compatible endpoint works: NVIDIA, OpenRouter, Google AI Studio, OpenAI, vLLM or your own gateway."
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -187,7 +200,9 @@ function ProviderDialog({ provider, onClose }: { provider: Provider | null; onCl
               ? "A key is stored. Leave empty to keep it."
               : provider?.has_key && clearKey
                 ? "The stored key will be removed."
-                : kind === "google"
+                : kind === "nvidia"
+                  ? "Create one at build.nvidia.com (starts with nvapi-)."
+                  : kind === "google"
                   ? "Create one at aistudio.google.com/apikey."
                   : kind === "vllm"
                     ? "Optional for vLLM."
@@ -253,6 +268,14 @@ function ProviderDialog({ provider, onClose }: { provider: Provider | null; onCl
               className="font-mono text-[13px]"
             />
           </Field>
+        )}
+        {kind === "nvidia" && (
+          <Switch
+            checked={thinking}
+            onCheckedChange={setThinking}
+            label="Thinking"
+            description="Nemotron models reason before answering: better plans, slower replies. Structured lookups never think."
+          />
         )}
         <Switch checked={tools} onCheckedChange={setTools} label="Supports tool calling" description="Required for agents that use tools." />
         {!provider?.is_default && (
@@ -322,6 +345,11 @@ function ProviderCard({ provider, onEdit }: { provider: Provider; onEdit: () => 
             <Badge tone={provider.supports_tools ? "info" : "outline"} size="xs">
               {provider.supports_tools ? "Tool calling" : "No tool calling"}
             </Badge>
+            {provider.kind === "nvidia" && (
+              <Badge tone="outline" size="xs">
+                {provider.extra?.reasoning_effort === "none" ? "Thinking off" : "Thinking"}
+              </Badge>
+            )}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1">
@@ -352,6 +380,7 @@ function ProviderCard({ provider, onEdit }: { provider: Provider; onEdit: () => 
           )}
         </div>
       </div>
+      <AvailableModels provider={provider} />
       {result && (
         <div className="mt-3">
           {result.ok ? (
@@ -366,6 +395,106 @@ function ProviderCard({ provider, onEdit }: { provider: Provider; onEdit: () => 
         </div>
       )}
     </Card>
+  );
+}
+
+/** Collapsible, searchable list of the models this provider's key can use; admins can switch the default from it. */
+function AvailableModels({ provider }: { provider: Provider }) {
+  const qc = useQueryClient();
+  const { isAdmin } = useRole();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const models = useProviderModels(open ? provider.id : null);
+  const items = models.data?.items ?? [];
+  const q = query.trim().toLowerCase();
+  const shown = q ? items.filter((m) => m.id.toLowerCase().includes(q) || m.name.toLowerCase().includes(q)) : items;
+  const pick = useMutation({
+    mutationFn: (id: string) => api.patch<Provider>(`/providers/${provider.id}`, { default_model: id }),
+    onSuccess: (p) => {
+      qc.setQueryData<ListResponse<Provider>>(qk.providers, (old) => (old ? upsertInList(old, p) : old));
+      toast.success("Default model changed", { description: `${p.name} · ${p.default_model}` });
+    },
+    meta: { errorTitle: "Couldn't change the model" },
+  });
+
+  return (
+    <div className="mt-3 border-t border-border pt-2.5">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-fg"
+      >
+        <ChevronDown className={`size-3.5 transition-transform ${open ? "" : "-rotate-90"}`} />
+        Available models
+        {models.data && <span className="text-subtle">({items.length})</span>}
+      </button>
+      {open && (
+        <div className="mt-2 space-y-2">
+          {models.isLoading ? (
+            <Skeleton className="h-24 w-full rounded-control" />
+          ) : models.error ? (
+            <Notice tone="danger" icon={<XCircle />} title="Couldn't load models">
+              {errorMessage(models.error)}{" "}
+              <button type="button" onClick={() => models.refetch()} className="font-medium underline underline-offset-2">
+                Retry
+              </button>
+            </Notice>
+          ) : items.length === 0 ? (
+            <p className="text-xs text-muted">This endpoint didn&apos;t list any models.</p>
+          ) : (
+            <>
+              {items.length > 8 && (
+                <Input
+                  inputSize="sm"
+                  leftIcon={<Search />}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={`Search ${items.length} models…`}
+                  aria-label="Search models"
+                />
+              )}
+              <ul className="max-h-64 divide-y divide-border overflow-y-auto rounded-control border border-border">
+                {shown.map((m) => {
+                  const meta = [
+                    m.name && m.name !== m.id ? m.name : null,
+                    m.context_length ? `${formatNumber(m.context_length, { compact: true })} context` : null,
+                  ].filter(Boolean);
+                  return (
+                    <li key={m.id} className="flex items-center gap-2 px-2.5 py-1.5">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-mono text-[12px] text-fg" title={m.id}>
+                          {m.id}
+                        </p>
+                        {meta.length > 0 && <p className="truncate text-[11px] text-subtle">{meta.join(" · ")}</p>}
+                      </div>
+                      {m.id === provider.default_model ? (
+                        <Badge tone="solid" size="xs" icon={<Check />}>
+                          Default
+                        </Badge>
+                      ) : (
+                        isAdmin && (
+                          <Button
+                            size="xs"
+                            variant="ghost"
+                            loading={pick.isPending && pick.variables === m.id}
+                            disabled={pick.isPending}
+                            onClick={() => pick.mutate(m.id)}
+                          >
+                            Use
+                          </Button>
+                        )
+                      )}
+                    </li>
+                  );
+                })}
+                {shown.length === 0 && <li className="px-2.5 py-2 text-xs text-muted">No models match “{query}”.</li>}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -439,7 +568,7 @@ export function ModelsTab({ org }: { org: Org }) {
           <EmptyState
             icon={<Cpu />}
             title="No model provider"
-            description="Connect OpenRouter, OpenAI or your own vLLM server so Ren and the swarm can think."
+            description="Connect NVIDIA, OpenRouter, OpenAI or your own vLLM server so Ren and the swarm can think."
             action={
               isAdmin ? (
                 <Button variant="primary" onClick={() => setDialog({ provider: null })}>

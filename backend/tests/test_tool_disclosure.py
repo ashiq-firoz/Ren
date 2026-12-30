@@ -31,3 +31,15 @@ def test_find_and_load():
     loaded, unknown = load_tools(granted, active, ["sheet_pivot", "pdf.merge", "email_send"])
     assert loaded == ["sheet_pivot", "pdf_merge"] and unknown == ["email_send"]
     assert "sheet_pivot" in active and "Loaded:" in catalog_text(granted, active)
+
+
+def test_load_by_the_short_names_the_catalog_lists():
+    """The catalog lists unloaded tools without their prefix ('Also available: book_set'); agents pass those."""
+    granted = _granted(["finance", "filesystem", "documents", "pdf"])
+    active = {"fs_read"}
+    assert "book_set" in catalog_text(granted, active)
+    loaded, unknown = load_tools(granted, active, ["book_set", "filesystem_write", "finance.optimize"])
+    assert loaded == ["finance_book_set", "fs_write", "finance_optimize"] and unknown == []
+    both = {**granted, **_granted(["sheets"])}
+    ambiguous = [n for n in ("read", "create") if sum(t.split("_", 1)[-1] == n for t in both) > 1]
+    assert ambiguous and load_tools(both, set(), [ambiguous[0]]) == ([], [ambiguous[0]])  # two groups have it

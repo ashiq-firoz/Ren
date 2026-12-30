@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     # Google AI Studio (Gemini API, OpenAI-compatible endpoint). Model ids have no "google/" prefix or ":free" suffix.
     google_ai_studio_key: str | None = None
     google_ai_studio_model: str = "gemma-4-26b-a4b-it"
+    # NVIDIA API catalog (build.nvidia.com, OpenAI-compatible). Takes precedence over the other env providers.
+    nvidia_api_key: str | None = None
+    nvidia_model: str = "nvidia/nemotron-3.5-super-vl-120b-a12b"
     llm_timeout_seconds: float = 180.0
 
     # --- retrieval ---------------------------------------------------------------
@@ -86,6 +89,27 @@ class Settings(BaseSettings):
     tavily_api_key: str | None = None
     brave_api_key: str | None = None
     searxng_url: str | None = None
+    # SEC EDGAR asks every caller to name a person and an email ("Jane Doe jane@example.com"); without it the Fund
+    # Manager reads US statements from Yahoo instead. Workspaces can also set it as the sec_edgar connector.
+    sec_user_agent: str | None = None
+
+    # --- personal agent (Flutter app, /api/pa) ----------------------------------------
+    # Memory palace graph store. Unset → the palace lives in the relational DB (same graph shape, SQL tables).
+    neo4j_uri: str | None = None  # e.g. bolt://neo4j:7687 or neo4j+s://<id>.databases.neo4j.io (Aura)
+    neo4j_user: str = "neo4j"
+    neo4j_password: str | None = None
+    neo4j_database: str = "neo4j"
+    pa_refresh_token_days: int = 30
+    pa_access_token_minutes: int = 30
+    pa_client_tool_timeout_seconds: float = 120.0  # how long a run waits for the phone to execute a tool
+    pa_user_tool_timeout_seconds: float = 600.0  # tools that wait on the user (confirm, re-auth, card entry)
+    # Official agent APIs (Swiggy MCP, …). OAuth redirect: "loopback" = http://localhost:<port>/callback caught by the
+    # phone (allowed by Swiggy for personal/dev use, like mcp-remote); "server" = PUBLIC_API_URL/api/pa/oauth/callback
+    # (production — the provider must allowlist that HTTPS URI during onboarding).
+    pa_oauth_redirect: str = "loopback"
+    pa_oauth_loopback_port: int = 47821
+    pa_enabled_services: str = "swiggy"  # comma list; zomato stays off until Zomato approves the client
+    pa_service_base_overrides: str = ""  # e.g. "swiggy=https://mcp-staging.swiggy.com" (staging / tests)
 
     # --- runtime ---------------------------------------------------------------------
     max_concurrent_tasks: int = 6

@@ -63,11 +63,14 @@ services:
       FRONTEND_URL: ${PUBLIC_URL:-http://localhost}
       PUBLIC_API_URL: ${PUBLIC_URL:-http://localhost}
       CORS_ORIGINS: ${PUBLIC_URL:-http://localhost}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      NVIDIA_MODEL: ${NVIDIA_MODEL:-nvidia/nemotron-3.5-super-vl-120b-a12b}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-4.1-mini}
       OPENROUTER_FALLBACK_MODELS: ${OPENROUTER_FALLBACK_MODELS:-}
       GOOGLE_AI_STUDIO_KEY: ${GOOGLE_AI_STUDIO_KEY:-}
       GOOGLE_AI_STUDIO_MODEL: ${GOOGLE_AI_STUDIO_MODEL:-gemma-4-26b-a4b-it}
+      SEC_USER_AGENT: ${SEC_USER_AGENT:-}
       VLLM_BASE_URL: ${VLLM_BASE_URL:-}
       VLLM_MODEL: ${VLLM_MODEL:-}
       VLLM_API_KEY: ${VLLM_API_KEY:-}
@@ -85,9 +88,30 @@ services:
       TAVILY_API_KEY: ${TAVILY_API_KEY:-}
       BRAVE_API_KEY: ${BRAVE_API_KEY:-}
       MAX_CONCURRENT_TASKS: ${MAX_CONCURRENT_TASKS:-6}
+      # Personal Agent (Flutter app) memory palace. Empty = stored in Postgres; to use Neo4j set
+      # NEO4J_URI=bolt://neo4j:7687 + NEO4J_PASSWORD and start with `docker compose --profile graph up -d`.
+      NEO4J_URI: ${NEO4J_URI:-}
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-}
+      # Personal Agent official agent APIs (Swiggy MCP): see backend/.env.example
+      PA_OAUTH_REDIRECT: ${PA_OAUTH_REDIRECT:-loopback}
+      PA_ENABLED_SERVICES: ${PA_ENABLED_SERVICES:-swiggy}
+      PA_SERVICE_BASE_OVERRIDES: ${PA_SERVICE_BASE_OVERRIDES:-}
     volumes:
       - ren-data:/data
     # Run exactly ONE backend replica: it hosts the agent runtime and resumes tasks on restart.
+
+  # Optional graph store for the Personal Agent memory palace (docker compose --profile graph up -d).
+  neo4j:
+    image: neo4j:5-community
+    profiles: ["graph"]
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-change-me-neo4j}
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP:-512m}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE:-256m}
+    volumes:
+      - neo4j-data:/data
 
   frontend:
     build:
@@ -122,3 +146,4 @@ volumes:
   laya-models:
   caddy-data:
   caddy-config:
+  neo4j-data:

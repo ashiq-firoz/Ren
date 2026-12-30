@@ -7,13 +7,15 @@ import tempfile
 
 _tmp = tempfile.mkdtemp(prefix="ren-test-")
 os.environ["REN_NO_DOTENV"] = "1"  # never load backend/.env (real keys) in tests
+os.environ.setdefault("REN_DAYTRADER", "0")  # no paper-trading engine loop in tests (they drive ticks directly)
 os.environ["DATA_DIR"] = _tmp
 # REN_TEST_DATABASE_URL=postgresql+asyncpg://… runs the suite against PostgreSQL (schema is reset per session).
 os.environ["DATABASE_URL"] = os.environ.get("REN_TEST_DATABASE_URL") or     f"sqlite+aiosqlite:///{pathlib.Path(_tmp, 'test.db').as_posix()}"
 os.environ.setdefault("EMBEDDING_PROVIDER", "hash")
 os.environ.setdefault("RERANKER_PROVIDER", "none")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-0123456789")
-for k in ("OPENROUTER_API_KEY", "VLLM_BASE_URL", "OPENAI_API_KEY", "REDIS_URL", "SANDBOX_URL", "LAYA_URL"):
+for k in ("NVIDIA_API_KEY", "GOOGLE_AI_STUDIO_KEY", "OPENROUTER_API_KEY", "VLLM_BASE_URL", "OPENAI_API_KEY", "REDIS_URL",
+          "SANDBOX_URL", "LAYA_URL"):
     os.environ.pop(k, None)
 
 import pytest  # noqa: E402

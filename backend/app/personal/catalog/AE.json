@@ -1,0 +1,75 @@
+{
+  "version": "2026.11.01",
+  "currency": "AED",
+  "apps": [
+    {
+      "id": "noon", "name": "Noon", "category": "consumer", "kind": "shopping",
+      "url": "https://www.noon.com/uae-en/", "domains": ["noon.com"], "brandColor": "#FEEE00",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web shopping: electronics, mobiles, fashion, beauty, groceries, COD, Buy Now Pay Later, same-day delivery.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.noon.buyerapp", "links": {
+        "search": {"template": "https://www.noon.com/uae-en/search/?q={query}", "params": {"query": "product search"}, "verified": false}}}
+    },
+    {
+      "id": "talabat", "name": "Talabat", "category": "consumer", "kind": "food_delivery",
+      "url": "https://www.talabat.com/uae", "domains": ["talabat.com"], "brandColor": "#FF5A00",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web food delivery: food, groceries and pharmacy across UAE cities.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.talabat", "links": {"open": {"template": "https://www.talabat.com/uae", "verified": true}}}
+    },
+    {
+      "id": "deliveroo", "name": "Deliveroo", "category": "consumer", "kind": "food_delivery",
+      "url": "https://deliveroo.ae", "domains": ["deliveroo.ae"], "brandColor": "#00CCBC",
+      "confidence": "E", "webSupport": "full", "source": "[1]",
+      "notes": "Web food delivery; restaurant browsing and ordering in the browser.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.deliveroo.orderapp", "links": {"open": {"template": "https://deliveroo.ae/", "verified": true}}}
+    },
+    {
+      "id": "amazon_ae", "name": "Amazon.ae", "category": "consumer", "kind": "shopping",
+      "url": "https://www.amazon.ae", "domains": ["amazon.ae"], "brandColor": "#FF9900",
+      "confidence": "E", "webSupport": "full", "source": "[1]",
+      "notes": "Full web shopping: Prime, cart, checkout, payment, order tracking.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.amazon.mShop.android.shopping", "links": {
+        "search": {"template": "https://www.amazon.ae/s?k={query}", "params": {"query": "product search"}, "verified": true}}}
+    },
+    {
+      "id": "uber", "name": "Uber", "category": "consumer", "kind": "ride_hailing",
+      "url": "https://m.uber.com", "domains": ["uber.com", "m.uber.com"], "brandColor": "#000000",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Web ride booking available globally including UAE.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.ubercab", "links": {
+        "ride": {"template": "https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]={dropoff}", "params": {"dropoff": "destination address"}, "verified": true}}}
+    },
+    {
+      "id": "careem", "name": "Careem", "category": "consumer", "kind": "ride_hailing",
+      "url": "https://www.careem.com", "domains": ["careem.com"], "brandColor": "#00A859",
+      "confidence": "U", "webSupport": "limited",  "source": "[1]",
+      "notes": "Uncertain — do not present as web-functional. Ride-hailing web presence in UAE (owned by Uber); web booking may be limited and the app is the primary channel, so the agent hands rides to the Careem app.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.careem.acma", "links": {"open": {"template": "https://www.careem.com/", "verified": true}}}
+    },
+    {
+      "id": "netflix", "name": "Netflix", "category": "consumer", "kind": "streaming",
+      "url": "https://www.netflix.com", "domains": ["netflix.com"], "brandColor": "#E50914",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web streaming available in UAE. The agent opens titles in the Netflix app.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.netflix.mediaclient", "links": {
+        "search": {"template": "https://www.netflix.com/search?q={query}", "params": {"query": "title"}, "verified": true}}}
+    },
+    {
+      "id": "spotify", "name": "Spotify", "category": "consumer", "kind": "music",
+      "url": "https://open.spotify.com", "domains": ["open.spotify.com", "spotify.com"], "brandColor": "#1DB954",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web player available in UAE.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.spotify.music", "links": {
+        "search": {"template": "https://open.spotify.com/search/{query}", "params": {"query": "song, artist or podcast"}, "verified": true}}}
+    }
+  ]
+}

@@ -15,6 +15,7 @@ DEFAULT_BASE_URLS = {
     "openrouter": "https://openrouter.ai/api/v1",
     "openai": "https://api.openai.com/v1",
     "google": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "nvidia": "https://integrate.api.nvidia.com/v1",
     "vllm": "http://localhost:8000/v1",
     "mock": "mock://local",
 }
@@ -42,6 +43,9 @@ def env_fallback_models() -> list[str]:
 
 def env_client(model: str | None = None) -> LLMClient | None:
     """Provider bootstrapped from environment variables (used before an org configures one)."""
+    if settings.nvidia_api_key:
+        return LLMClient(kind="nvidia", base_url=DEFAULT_BASE_URLS["nvidia"], api_key=settings.nvidia_api_key,
+                         model=model or settings.nvidia_model, name="NVIDIA (env)")
     if settings.vllm_base_url:
         return LLMClient(kind="vllm", base_url=settings.vllm_base_url, api_key=settings.vllm_api_key,
                          model=model or settings.vllm_model or "default", name="vLLM (env)")
@@ -100,6 +104,6 @@ async def get_llm(
     if env is not None:
         return env
     raise NoProviderError(
-        "No model provider is configured for this workspace. Add OpenRouter, vLLM or another "
+        "No model provider is configured for this workspace. Add NVIDIA, OpenRouter, vLLM or another "
         "OpenAI-compatible endpoint in Settings → Models."
     )

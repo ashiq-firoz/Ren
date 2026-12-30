@@ -90,7 +90,7 @@ export interface Invite {
   invited_by_name: string | null;
 }
 
-export type ProviderKind = "openrouter" | "google" | "vllm" | "openai" | "custom" | "mock";
+export type ProviderKind = "nvidia" | "openrouter" | "google" | "vllm" | "openai" | "custom" | "mock";
 
 export interface Provider {
   id: string;
@@ -963,3 +963,264 @@ export type StreamEvent =
   | { type: "ready"; data: Record<string, never> };
 
 export type StreamEventType = StreamEvent["type"];
+
+/* ------------------------------------------------------------------ */
+/* Day Trader desk (simulation) — see docs/DAY_TRADER_API.md           */
+/* ------------------------------------------------------------------ */
+
+export type DtPhase =
+  | "stopped"
+  | "pre_open"
+  | "opening_range"
+  | "trading"
+  | "squared_off"
+  | "post_market"
+  | "closed"
+  | "holiday"
+  | "weekend";
+
+export type DtStopRule = "or_mid" | "or_low" | "atr";
+export type DtUniverse = "NIFTY50" | "WATCHLIST";
+export type DtSide = "long" | "short";
+
+export interface DtSettings {
+  /** Daily target, % of the day's starting equity (default 10); reaching it books profits and stops for the day. */
+  target_profit_pct: number;
+  /** Stop for the day at this loss, % (default 2). */
+  max_daily_loss_pct: number;
+  /** Loss at the stop per trade, % of equity (default 0.5). */
+  risk_per_trade_pct: number;
+  /** One position's value, % of equity (default 25). */
+  max_position_pct: number;
+  max_trades_per_day: number;
+  max_open_positions: number;
+  /** Target = entry + R × risk (default 2). */
+  target_r: number;
+  stop_rule: DtStopRule;
+  /** Opening range length in minutes (default 15). */
+  or_minutes: number;
+  /** "HH:MM" IST */
+  entry_start: string;
+  entry_end: string;
+  flat_by: string;
+  report_at: string;
+  /** Never sell holdings the desk did not buy today (default true). */
+  protect_holdings: boolean;
+  allow_short: boolean;
+  universe: DtUniverse;
+  /** Tickers like "RELIANCE.NS"; scanned in addition to the universe. */
+  watchlist: string[];
+  /** Adverse fill vs the live price (default 5). */
+  slippage_bps: number;
+  /** Stocks analysed each morning (default 10). */
+  focus_size: number;
+  /** Take a trade only when the Time Machine's average R is above this (default 0). */
+  min_avg_r: number;
+}
+
+export interface DtWallet {
+  cash: number;
+  equity: number;
+  positions_value: number;
+  holdings_value: number;
+  start_capital: number;
+  total_pnl: number;
+  total_pnl_pct: number;
+  currency: "INR";
+}
+
+export interface DtToday {
+  date: string;
+  phase: DtPhase;
+  status_line: string;
+  trading_day: boolean | null;
+  start_equity: number | null;
+  realized_pnl: number;
+  unrealized_pnl: number;
+  charges: number;
+  pnl: number;
+  pnl_pct: number;
+  target_pct: number;
+  target_amount: number;
+  target_progress: number;
+  target_hit: boolean;
+  loss_limit_hit: boolean;
+  trades: number;
+  wins: number;
+  losses: number;
+}
+
+export interface DtPosition {
+  symbol: string;
+  name: string | null;
+  side: DtSide;
+  quantity: number;
+  entry_price: number;
+  entry_time: string;
+  stop: number;
+  target: number;
+  last_price: number | null;
+  last_time: string | null;
+  value: number | null;
+  unrealized_pnl: number | null;
+  unrealized_pct: number | null;
+  trade_id: string;
+}
+
+export interface DtHolding {
+  symbol: string;
+  quantity: number;
+  average_price: number | null;
+  last_price: number | null;
+  value: number | null;
+  protected: boolean;
+}
+
+export interface DtHoldingInput {
+  symbol: string;
+  quantity: number;
+  average_price?: number;
+}
+
+export type DtExitReason = "target" | "stop" | "flat_by" | "daily_target" | "loss_limit" | "stopped" | "manual";
+
+export interface DtTrade {
+  id: string;
+  symbol: string;
+  side: DtSide;
+  quantity: number;
+  entry_price: number;
+  entry_time: string;
+  stop: number;
+  target: number;
+  exit_price: number | null;
+  exit_time: string | null;
+  exit_reason: DtExitReason | null;
+  pnl: number | null;
+  charges: number;
+  r_multiple: number | null;
+  status: "open" | "closed";
+  tm_verdict: string | null;
+}
+
+export interface DtNewsItem {
+  title: string;
+  source: string | null;
+  time: string | null;
+  link: string | null;
+}
+
+export interface DtTimeMachine {
+  entry: number;
+  stop: number;
+  target: number;
+  p_target: number;
+  p_stop: number;
+  p_neither: number;
+  avg_R: number;
+  verdict: string;
+  history: string | null;
+  seed: number;
+  replays: number;
+}
+
+export type DtFocusStatus = "watching" | "triggered" | "traded" | "skipped" | "no_setup";
+
+export interface DtFocus {
+  symbol: string;
+  name: string | null;
+  rank: number;
+  score: number;
+  reasons: string[];
+  last_price: number | null;
+  change_pct: number | null;
+  or_high: number | null;
+  or_low: number | null;
+  news: { count: number; tags: string[]; latest: DtNewsItem | null };
+  status: DtFocusStatus;
+  skip_reason: string | null;
+  tm: DtTimeMachine | null;
+  /** PNG path: this stock's Time Machine fan chart. */
+  chart: string | null;
+}
+
+export type DtEventKind = "info" | "scan" | "signal" | "buy" | "sell" | "skip" | "risk" | "report" | "error";
+
+export interface DtEvent {
+  time: string;
+  kind: DtEventKind;
+  text: string;
+  symbol: string | null;
+}
+
+export interface DtReport {
+  date: string;
+  /** Workspace path of the report's Markdown file. */
+  markdown: string;
+  pnl: number;
+  pnl_pct: number;
+  trades: number;
+  /** PNG paths. */
+  charts: string[];
+}
+
+export interface DtEquityPoint {
+  time: string;
+  equity: number;
+}
+
+export interface DtMarket {
+  now_ist: string;
+  open: string;
+  close: string;
+  source: string;
+}
+
+export interface DtDesk {
+  desk: string;
+  /** False until funded. */
+  exists: boolean;
+  running: boolean;
+  started_at: string | null;
+  stopped_at: string | null;
+  settings: DtSettings;
+  wallet: DtWallet;
+  today: DtToday;
+  /** Open simulated intraday positions. */
+  positions: DtPosition[];
+  /** Long-term holdings (protected when settings.protect_holdings). */
+  holdings: DtHolding[];
+  /** Today's trades, newest first. */
+  trades: DtTrade[];
+  /** Today's stocks to focus, best first. */
+  focus: DtFocus[];
+  /** PNG path: the focus scores. */
+  focus_chart: string | null;
+  /** Today's engine log, newest first. */
+  activity: DtEvent[];
+  /** Newest first. */
+  reports: DtReport[];
+  /** Today, one point per engine tick with a change. */
+  equity_curve: DtEquityPoint[];
+  market: DtMarket;
+  disclaimer: string;
+}
+
+export interface DtReportResponse {
+  report: DtReport;
+  desk: DtDesk;
+}
+
+export interface DtChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  created_at: string;
+  status: "done" | "pending" | "failed";
+  task_id: string | null;
+  step: string | null;
+}
+
+export interface DtChatResponse {
+  messages: DtChatMessage[];
+}

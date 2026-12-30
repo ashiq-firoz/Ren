@@ -311,7 +311,8 @@ class AgentRunner:
                 await self.event("thought", {"text": f"Loaded tools: {', '.join(loaded) or 'none'}"})
                 msg = f"Loaded: {', '.join(loaded) or 'none'}. They are callable from your next step."
                 if unknown:
-                    msg += f" Not granted to you: {', '.join(unknown)}."
+                    msg += (f" No granted tool matches {', '.join(unknown)}: use a full name from the catalog "
+                            "(group prefix + name, e.g. sheet_pivot) or find_tools.")
                 return {"role": "tool", "tool_call_id": tc.id, "name": tc.name, "content": msg}
             if tc.name in self.granted and tc.name not in self.active:
                 self.active.add(tc.name)  # called by name from the catalog: load it on the fly

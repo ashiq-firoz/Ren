@@ -21,7 +21,7 @@ WORKDIR /app
 COPY pyproject.toml ./
 RUN mkdir -p app && touch app/__init__.py \
  && pip install --upgrade pip \
- && pip install ".[cloud]" \
+ && pip install ".[cloud,graph]" \
  && if [ "$INSTALL_BROWSER" = "true" ]; then pip install ".[browser]" && python -m playwright install --with-deps chromium; fi \
  && pip install uv \
  && pip uninstall -y ren-backend \

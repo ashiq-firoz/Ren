@@ -1,4 +1,4 @@
-"""LLM providers (OpenRouter, Google AI Studio, vLLM, OpenAI, custom OpenAI-compatible, mock)."""
+"""LLM providers (NVIDIA, OpenRouter, Google AI Studio, vLLM, OpenAI, custom OpenAI-compatible, mock)."""
 from __future__ import annotations
 
 import time
@@ -17,7 +17,7 @@ from app.services.serialize import provider_out
 
 router = APIRouter(prefix="/api/providers", tags=["providers"])
 
-KINDS = ("openrouter", "google", "vllm", "openai", "custom", "mock")
+KINDS = ("nvidia", "openrouter", "google", "vllm", "openai", "custom", "mock")
 
 
 class ProviderIn(BaseModel):
@@ -97,13 +97,15 @@ async def patch_provider(pid: str, body: ProviderPatch, ctx: Ctx = Depends(requi
     if "kind" in data and data["kind"] not in KINDS:
         raise HTTPException(400, "invalid kind")
     if data.get("kind") and data["kind"] != p.kind:
-        # Switching type: a blank endpoint moves to the new type's default; drop OpenRouter-only extras.
+        # Switching type: a blank endpoint moves to the new type's default; drop vendor-specific extras
+        # (fallbacks are OpenRouter-only; reasoning levels mean something different per vendor).
         if not data.get("base_url"):
             if data["kind"] in ("vllm", "custom"):
                 raise HTTPException(400, "base_url is required for vLLM / custom providers (e.g. http://host:8000/v1)")
             p.base_url = DEFAULT_BASE_URLS.get(data["kind"], "")
-        if data["kind"] != "openrouter" and "extra" not in data:
-            p.extra = {k: v for k, v in (p.extra or {}).items() if k not in ("fallback_models", "reasoning_effort")}
+        if "extra" not in data:
+            drop = {"reasoning_effort"} | ({"fallback_models"} if data["kind"] != "openrouter" else set())
+            p.extra = {k: v for k, v in (p.extra or {}).items() if k not in drop}
     for k in ("name", "kind", "default_model", "supports_tools", "extra"):
         if k in data and data[k] is not None:
             setattr(p, k, data[k])

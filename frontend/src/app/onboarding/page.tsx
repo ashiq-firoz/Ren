@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Cloud, Cpu, Server, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Cloud, Cpu, Server, XCircle, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
@@ -21,9 +21,15 @@ import type { Provider, ProviderKind, ProviderTestResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth";
 
-type Choice = "openrouter" | "vllm" | "openai";
+type Choice = "nvidia" | "openrouter" | "vllm" | "openai";
 
 const CHOICES: { id: Choice; title: string; description: string; icon: ReactNode }[] = [
+  {
+    id: "nvidia",
+    title: "NVIDIA",
+    description: "Nemotron and other open models on NVIDIA's API catalog. Free key at build.nvidia.com.",
+    icon: <Zap />,
+  },
   {
     id: "openrouter",
     title: "OpenRouter",
@@ -45,6 +51,7 @@ const CHOICES: { id: Choice; title: string; description: string; icon: ReactNode
 ];
 
 const MODEL_HINTS: Record<Choice, string> = {
+  nvidia: "nvidia/nemotron-3.5-super-vl-120b-a12b",
   openrouter: "anthropic/claude-sonnet-4.5",
   vllm: "meta-llama/Llama-3.3-70B-Instruct",
   openai: "gpt-4.1",
@@ -74,10 +81,10 @@ function Steps({ step }: { step: number }) {
 
 function ProviderStep({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
-  const [choice, setChoice] = useState<Choice>("openrouter");
+  const [choice, setChoice] = useState<Choice>("nvidia");
   const [apiKey, setApiKey] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
-  const [model, setModel] = useState("");
+  const [model, setModel] = useState(MODEL_HINTS.nvidia);
   const [fallbacks, setFallbacks] = useState("");
   const [provider, setProvider] = useState<Provider | null>(null);
   const [result, setResult] = useState<ProviderTestResult | null>(null);
@@ -87,13 +94,22 @@ function ProviderStep({ onDone }: { onDone: () => void }) {
 
   const valid =
     model.trim().length > 0 &&
-    (choice === "openrouter" ? apiKey.trim().length > 0 || !!provider?.has_key : true) &&
+    (choice === "openrouter" || choice === "nvidia" ? apiKey.trim().length > 0 || !!provider?.has_key : true) &&
     (choice === "vllm" ? baseUrl.trim().length > 0 : true);
 
   const saveAndTest = useMutation({
     mutationFn: async () => {
       const body = {
-        name: choice === "openrouter" ? "OpenRouter" : choice === "vllm" ? "vLLM" : kind === "custom" ? "Custom endpoint" : "OpenAI",
+        name:
+          choice === "nvidia"
+            ? "NVIDIA"
+            : choice === "openrouter"
+              ? "OpenRouter"
+              : choice === "vllm"
+                ? "vLLM"
+                : kind === "custom"
+                  ? "Custom endpoint"
+                  : "OpenAI",
         kind,
         base_url: baseUrl.trim() || undefined,
         api_key: apiKey.trim() || undefined,
@@ -125,7 +141,7 @@ function ProviderStep({ onDone }: { onDone: () => void }) {
           Ren and your agents think with a large language model. Pick where it runs — you can add more later in Settings.
         </p>
       </div>
-      <div role="radiogroup" aria-label="Provider" className="grid gap-3 sm:grid-cols-3">
+      <div role="radiogroup" aria-label="Provider" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {CHOICES.map((c) => (
           <button
             key={c.id}
@@ -136,6 +152,8 @@ function ProviderStep({ onDone }: { onDone: () => void }) {
               setChoice(c.id);
               setResult(null);
               setProvider(null);
+              // Swap an untouched suggestion for the new type's; keep anything the user typed.
+              if (model === MODEL_HINTS[choice]) setModel(c.id === "nvidia" ? MODEL_HINTS.nvidia : "");
             }}
             className={cn(
               "flex flex-col items-start gap-2 rounded-card border p-4 text-left transition-colors",
@@ -163,7 +181,7 @@ function ProviderStep({ onDone }: { onDone: () => void }) {
           if (valid) saveAndTest.mutate();
         }}
       >
-        {choice !== "openrouter" && (
+        {(choice === "vllm" || choice === "openai") && (
           <Field
             label="Base URL"
             required={choice === "vllm"}
@@ -179,10 +197,22 @@ function ProviderStep({ onDone }: { onDone: () => void }) {
         )}
         <Field
           label={choice === "vllm" ? "API key (optional)" : "API key"}
-          required={choice === "openrouter"}
-          hint={provider?.has_key && !apiKey ? "A key is saved. Leave empty to keep it." : "Stored encrypted on the server; never shown again."}
+          required={choice === "openrouter" || choice === "nvidia"}
+          hint={
+            provider?.has_key && !apiKey
+              ? "A key is saved. Leave empty to keep it."
+              : choice === "nvidia"
+                ? "Create one at build.nvidia.com. Stored encrypted on the server; never shown again."
+                : "Stored encrypted on the server; never shown again."
+          }
         >
-          <Input type="password" autoComplete="off" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="sk-…" />
+          <Input
+            type="password"
+            autoComplete="off"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder={choice === "nvidia" ? "nvapi-…" : "sk-…"}
+          />
         </Field>
         <Field label="Default model" required hint="Used by Ren and any agent without its own model.">
           <Input value={model} onChange={(e) => setModel(e.target.value)} placeholder={MODEL_HINTS[choice]} />

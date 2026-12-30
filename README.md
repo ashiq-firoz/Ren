@@ -34,9 +34,12 @@ tools, while you keep chatting. Ren tracks everything in flight and reports back
 | | |
 |---|---|
 | **Always-responsive orchestration** | Messages are never blocked. Ren answers quick things directly and delegates real work to specialists running in parallel. Every turn sees a live task board, pending approvals and memories; finished/failed work is reported proactively, batched with whatever you just asked. Change requirements mid-flight (`message_task`), pause, cancel, retry. |
-| **Swarm of specialists** | 10 business agents (5 in personal mode) with tuned personas, tool grants, autonomy levels and per-agent models/providers. Agents delegate to each other (depth-limited) and wait for results. |
+| **Swarm of specialists** | 12 business agents (7 in personal mode) with tuned personas, tool grants, autonomy levels and per-agent models/providers. Agents delegate to each other (depth-limited) and wait for results. |
+| **Fund Manager** | A paper fund of US and Indian (NSE/BSE) stocks and ETFs run on facts and math only: verified prices, statements as filed, a regime Markov chain driving Time Machine Monte Carlo replays, walk-forward skill checks, long-only optimisers and a rules-based risk committee. Never places orders. See [docs/FUND_MANAGER.md](docs/FUND_MANAGER.md). |
+| **Day Trader (simulation)** | Its own section and chat: a paper intraday desk on live NSE prices that trades only after you press Start (opening-range scan, tagged news, intraday Time Machine odds, sized trades with daily target / loss limit, protected holdings, daily reports with charts). See [docs/DAY_TRADER.md](docs/DAY_TRADER.md). |
+| **Rin — personal agent app** | Rin by F69 Labs, a standalone Flutter phone app (`mobile/`, no backend needed). Chat by text, photo or voice with one agent that calls NVIDIA (or any OpenAI-compatible provider) straight from the phone. It runs Ren's 25 playbooks and specialists, researches the web, writes notes, listens to meetings when asked (on-device speech-to-text, live notes), uses your apps (Swiggy official MCP API, Flipkart, Amazon.in, Blinkit, MakeMyTrip, Uber… for IN/US/AU/AE) and hands sign-in and payment screens to you (Credential Lock). Run it: [mobile/RUN.md](mobile/RUN.md) · design: [docs/PERSONAL_AGENT.md](docs/PERSONAL_AGENT.md). |
 | **STAIR hybrid RAG** | Implements IBM's *STAIR* (arXiv 2609.03874): documents become a Table-of-Contents tree; an LLM selects the **leaf section** that answers the query with **constrained decoding** over valid leaf ids (vLLM guided choice / JSON-schema enum + snap-to-valid ⇒ no hallucinated targets). Fused (RRF) with BM25, vectors and synthetic-question matching, then cross-encoder reranking and a citation-aware context builder. Exports STAIR fine-tuning data. |
-| **Cowork-class tools (MCP)** | Filesystem, shell, code, git, browser & computer-use, web search, Word/Excel/PowerPoint/PDF, analytics (DuckDB, charts), databases, email, calendar, drive, Slack/Teams, GitHub, Jira/Linear/Asana, Notion/Confluence, HubSpot/Salesforce, AWS/Azure/GCP, docker/k8s, vision, audio, notifications, memory, skills, approvals, scheduling. Plus any **external MCP server**, and Ren **exposes its own governed toolbox as an MCP server** at `/mcp`. |
+| **Cowork-class tools (MCP)** | Filesystem, shell, code, git, browser & computer-use, web search, Word/Excel/PowerPoint/PDF, analytics (DuckDB, charts), fund management (US + India markets), databases, email, calendar, drive, Slack/Teams, GitHub, Jira/Linear/Asana, Notion/Confluence, HubSpot/Salesforce, AWS/Azure/GCP, docker/k8s, vision, audio, notifications, memory, skills, approvals, scheduling. Plus any **external MCP server**, and Ren **exposes its own governed toolbox as an MCP server** at `/mcp`. |
 | **Governance built in** | Roles (owner/admin/member/viewer), risk-based human approvals (supervised/balanced/autonomous), policy checks on every answer and on outbound content *before* it leaves (emails, messages), full audit trail, credential broker (agents never see secrets), sandboxed execution, SSRF guard. |
 | **Alignment with Laya** | `convaiinnovations/laya` — a non-generative "System 1" decision model (~33 ms GPU) — scores every atomic policy rule with calibrated probabilities in one forward pass. Uncertain cases escalate to an LLM judge. Judged checks export as Laya fine-tuning data. |
 | **Business UX** | Overview dashboard, live swarm panel, approvals queue, retrieval playground, structure explorer, skills library (25 playbooks), team management, activity log. |
@@ -50,7 +53,7 @@ Requirements: Python 3.11+, Node 20+ (24 recommended). Optional: Docker for Post
 cd backend
 python -m venv .venv && .venv/Scripts/activate      # Windows (Git Bash: source .venv/Scripts/activate)
 pip install -e ".[dev]"
-cp .env.example .env                                  # add OPENROUTER_API_KEY or VLLM_BASE_URL (+ VLLM_MODEL)
+cp .env.example .env                                  # add NVIDIA_API_KEY, OPENROUTER_API_KEY or VLLM_BASE_URL
 python run.py --port 8000                             # http://localhost:8000/docs
 
 # 2) Frontend
@@ -63,6 +66,11 @@ npm run dev                                           # http://localhost:3000
 Open http://localhost:3000, create a workspace (**Business** or **Personal**), connect a model provider (OpenRouter key,
 or a vLLM base URL), and start chatting. SQLite is used by default — no database setup needed.
 
+> **NVIDIA** (`NVIDIA_API_KEY` from build.nvidia.com): the default when set. The model defaults to
+> `nvidia/nemotron-3.5-super-vl-120b-a12b` (`NVIDIA_MODEL` to change it). Existing workspaces get the NVIDIA provider
+> added as their default once, on the next backend start. Nemotron thinks on agent turns (turn it off per provider
+> in Settings → Models); structured lookups never think. Settings → Models lists every model the key can use.
+>
 > **OpenRouter free models** (e.g. `google/gemma-4-26b-a4b-it:free`): set `OPENROUTER_FALLBACK_MODELS` (comma list) so
 > requests fall through to another model when the free pool is rate-limited upstream — Ren also backs off on 429s.
 > Free-tier accounts have small daily request caps, and an agent swarm makes several calls per request.
@@ -135,6 +143,7 @@ Contract: [`docs/API.md`](docs/API.md) · interactive docs at `/docs` · real-ti
 ```bash
 cd backend && .venv/Scripts/python.exe -m pytest -q      # offline: mock LLM + hashing embeddings
 cd frontend && npm run build
+cd mobile && flutter analyze && flutter test            # Rin (personal agent app)
 ```
 
 ## Security model

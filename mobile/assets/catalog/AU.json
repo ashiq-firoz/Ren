@@ -1,0 +1,69 @@
+{
+  "version": "2026.11.01",
+  "currency": "AUD",
+  "apps": [
+    {
+      "id": "amazon_au", "name": "Amazon.com.au", "category": "consumer", "kind": "shopping",
+      "url": "https://www.amazon.com.au", "domains": ["amazon.com.au"], "brandColor": "#FF9900",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web shopping confirmed: electronics, apparel, toys, books, sporting goods, beauty.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.amazon.mShop.android.shopping", "links": {
+        "search": {"template": "https://www.amazon.com.au/s?k={query}", "params": {"query": "product search"}, "verified": true}}}
+    },
+    {
+      "id": "woolworths", "name": "Woolworths", "category": "consumer", "kind": "grocery",
+      "url": "https://www.woolworths.com.au", "domains": ["woolworths.com.au"], "brandColor": "#178841",
+      "confidence": "E", "webSupport": "full", "source": "[1]",
+      "notes": "Online grocery shopping; home delivery and click-and-collect.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.woolworths", "links": {
+        "search": {"template": "https://www.woolworths.com.au/shop/search/products?searchTerm={query}", "params": {"query": "grocery item"}, "verified": false}}}
+    },
+    {
+      "id": "coles", "name": "Coles", "category": "consumer", "kind": "grocery",
+      "url": "https://www.coles.com.au", "domains": ["coles.com.au"], "brandColor": "#E01A22",
+      "confidence": "E", "webSupport": "full", "source": "[1]",
+      "notes": "Online grocery shopping; home delivery and click-and-collect.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.coles.android.shopmate", "links": {
+        "search": {"template": "https://www.coles.com.au/search/products?q={query}", "params": {"query": "grocery item"}, "verified": false}}}
+    },
+    {
+      "id": "uber_eats", "name": "Uber Eats", "category": "consumer", "kind": "food_delivery",
+      "url": "https://www.ubereats.com", "domains": ["ubereats.com"], "brandColor": "#06C167",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Web ordering confirmed (behind Cloudflare during verification). Menulog ceased operations in Australia on 26 Nov 2025 and redirected users to Uber Eats.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.ubercab.eats", "links": {
+        "search": {"template": "https://www.ubereats.com/au/search?q={query}", "params": {"query": "dish or restaurant"}, "verified": false}}}
+    },
+    {
+      "id": "uber", "name": "Uber", "category": "consumer", "kind": "ride_hailing",
+      "url": "https://m.uber.com", "domains": ["uber.com", "m.uber.com"], "brandColor": "#000000",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Web ride booking confirmed (\"no app needed\"); pre-book up to 90 days ahead.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.ubercab", "links": {
+        "ride": {"template": "https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]={dropoff}", "params": {"dropoff": "destination address"}, "verified": true}}}
+    },
+    {
+      "id": "netflix", "name": "Netflix", "category": "consumer", "kind": "streaming",
+      "url": "https://www.netflix.com", "domains": ["netflix.com"], "brandColor": "#E50914",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web streaming available in Australia. The agent opens titles in the Netflix app.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.netflix.mediaclient", "links": {
+        "search": {"template": "https://www.netflix.com/search?q={query}", "params": {"query": "title"}, "verified": true}}}
+    },
+    {
+      "id": "spotify", "name": "Spotify", "category": "consumer", "kind": "music",
+      "url": "https://open.spotify.com", "domains": ["open.spotify.com", "spotify.com"], "brandColor": "#1DB954",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web player available in Australia.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.spotify.music", "links": {
+        "search": {"template": "https://open.spotify.com/search/{query}", "params": {"query": "song, artist or podcast"}, "verified": true}}}
+    }
+  ]
+}

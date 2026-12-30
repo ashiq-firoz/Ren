@@ -74,7 +74,9 @@ interface Invite {
   created_at: string; expires_at: string; accepted: boolean; invited_by_name: string | null;
 }
 
-type ProviderKind = "openrouter" | "vllm" | "openai" | "custom" | "mock";
+type ProviderKind = "nvidia" | "openrouter" | "google" | "vllm" | "openai" | "custom" | "mock";
+// extra: { fallback_models?: string[] } (openrouter), { reasoning_effort?: "none" | "low" | "medium" | "high" }
+// (openrouter: reasoning level; nvidia: "none" turns Nemotron thinking off, anything else leaves it on)
 interface Provider {
   id: string; name: string; kind: ProviderKind; base_url: string; default_model: string;
   has_key: boolean; is_default: boolean; supports_tools: boolean;

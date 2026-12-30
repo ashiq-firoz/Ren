@@ -1,0 +1,181 @@
+{
+  "version": "2026.11.01",
+  "source": "[1] output/app-list-web-support.md (Research Analyst, Ren, 31 Oct 2026). [2] Personal Agent build research, 1 Nov 2026 (India commerce apps, deep links, payment hosts).",
+  "productive_apps": [
+    {
+      "id": "gmail", "name": "Gmail", "category": "productive", "kind": "email",
+      "url": "https://mail.google.com", "domains": ["mail.google.com"], "brandColor": "#EA4335",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web email. Google blocks sign-in inside embedded WebViews, so the agent cannot drive Gmail in its browser: Gmail opens in Chrome / Safari for you, and agent access comes through the Gmail API connector (OAuth in the system browser).",
+      "integration": {"mode": "external", "userAgent": "mobile", "agentAccess": "api_connector_planned"},
+      "handoff": {"androidPackage": "com.google.android.gm", "links": {
+        "open": {"template": "https://mail.google.com/mail/", "verified": true},
+        "search": {"template": "https://mail.google.com/mail/u/0/#search/{query}", "params": {"query": "Gmail search query"}, "verified": true}}}
+    },
+    {
+      "id": "google_search", "name": "Google Search", "category": "productive", "kind": "search",
+      "url": "https://www.google.com", "domains": ["google.com"], "brandColor": "#4285F4",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web search; no sign-in needed, so the agent can use it directly.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"links": {"search": {"template": "https://www.google.com/search?q={query}", "params": {"query": "search terms"}, "verified": true}}},
+      "regions": {
+        "IN": {"url": "https://www.google.co.in", "domains": ["google.co.in", "google.com"]},
+        "AU": {"url": "https://www.google.com.au", "domains": ["google.com.au", "google.com"]},
+        "AE": {"url": "https://www.google.ae", "domains": ["google.ae", "google.com"]}
+      }
+    },
+    {
+      "id": "google_drive", "name": "Google Drive", "category": "productive", "kind": "storage",
+      "url": "https://drive.google.com", "domains": ["drive.google.com"], "brandColor": "#1FA463",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web storage and sharing. Same embedded-WebView sign-in block as Gmail: opens for you; agent access via the Drive API connector.",
+      "integration": {"mode": "external", "userAgent": "mobile", "agentAccess": "api_connector_planned"},
+      "handoff": {"androidPackage": "com.google.android.apps.docs", "links": {"open": {"template": "https://drive.google.com/drive/my-drive", "verified": true}}}
+    },
+    {
+      "id": "google_photos", "name": "Google Photos", "category": "productive", "kind": "photos",
+      "url": "https://photos.google.com", "domains": ["photos.google.com"], "brandColor": "#FBBC04",
+      "confidence": "E", "webSupport": "full", "source": "[1]",
+      "notes": "View, organise and share on the web. Opens for you (embedded-WebView sign-in block); agent access via the Photos API connector.",
+      "integration": {"mode": "external", "userAgent": "mobile", "agentAccess": "api_connector_planned"},
+      "handoff": {"androidPackage": "com.google.android.apps.photos", "links": {"open": {"template": "https://photos.google.com/", "verified": true}}}
+    },
+    {
+      "id": "google_docs", "name": "Google Docs / Sheets / Slides", "category": "productive", "kind": "docs",
+      "url": "https://docs.google.com", "domains": ["docs.google.com"], "brandColor": "#4285F4",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web editing. Opens for you (embedded-WebView sign-in block); agent access via the Docs/Sheets API connector.",
+      "integration": {"mode": "external", "userAgent": "mobile", "agentAccess": "api_connector_planned"},
+      "handoff": {"androidPackage": "com.google.android.apps.docs.editors.docs", "links": {"open": {"template": "https://docs.google.com/document/u/0/", "verified": true}}}
+    },
+    {
+      "id": "outlook", "name": "Microsoft Outlook", "category": "productive", "kind": "email",
+      "url": "https://outlook.live.com/mail/", "domains": ["outlook.live.com", "outlook.office.com", "outlook.office365.com"],
+      "brandColor": "#0078D4", "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web email, calendar and contacts. Work accounts use outlook.office.com.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.microsoft.office.outlook", "links": {"open": {"template": "https://outlook.live.com/mail/", "verified": true}}}
+    },
+    {
+      "id": "office365", "name": "Microsoft 365 (Word, Excel, PowerPoint)", "category": "productive", "kind": "docs",
+      "url": "https://www.office.com", "domains": ["office.com", "microsoft365.com", "cloud.microsoft", "officeapps.live.com"],
+      "brandColor": "#D83B01", "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web document editing. The editors are desktop-oriented, so the agent uses the desktop layout.",
+      "integration": {"mode": "web_desktop", "userAgent": "desktop"},
+      "handoff": {"androidPackage": "com.microsoft.office.officehubrow", "links": {"open": {"template": "https://www.office.com/", "verified": true}}}
+    },
+    {
+      "id": "teams", "name": "Microsoft Teams", "category": "productive", "kind": "meetings",
+      "url": "https://teams.microsoft.com", "domains": ["teams.microsoft.com", "teams.live.com"],
+      "brandColor": "#6264A7", "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web meetings and chat on desktop browsers; mobile browsers are pushed to the app, so the agent uses the desktop layout for chat and hands calls to the app.",
+      "integration": {"mode": "web_desktop", "userAgent": "desktop"},
+      "handoff": {"androidPackage": "com.microsoft.teams", "links": {"open": {"template": "https://teams.microsoft.com/", "verified": true}}}
+    },
+    {
+      "id": "onedrive", "name": "Microsoft OneDrive", "category": "productive", "kind": "storage",
+      "url": "https://onedrive.live.com", "domains": ["onedrive.live.com", "1drv.ms"],
+      "brandColor": "#0078D4", "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web file storage, sync and sharing.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.microsoft.skydrive", "links": {"open": {"template": "https://onedrive.live.com/", "verified": true}}}
+    },
+    {
+      "id": "icloud", "name": "Apple iCloud", "category": "productive", "kind": "storage",
+      "url": "https://www.icloud.com", "domains": ["icloud.com"], "brandColor": "#3693F3",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Photos, iCloud Drive, Mail, Notes and Calendars on the web. Sign-in may ask for a code on a trusted Apple device — that stays with you.",
+      "integration": {"mode": "web", "userAgent": "desktop"},
+      "handoff": {"links": {"open": {"template": "https://www.icloud.com/", "verified": true}}}
+    },
+    {
+      "id": "apple_music", "name": "Apple Music", "category": "productive", "kind": "music",
+      "url": "https://music.apple.com", "domains": ["music.apple.com"], "brandColor": "#FA243C",
+      "confidence": "E", "webSupport": "full", "source": "[1]",
+      "notes": "Web player available. The agent searches and opens titles; playback happens in the Music app or browser.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.apple.android.music", "links": {
+        "search": {"template": "https://music.apple.com/search?term={query}", "params": {"query": "song, album or artist"}, "verified": true}}},
+      "regions": {"US": {"confidence": "F"}}
+    },
+    {
+      "id": "apple_tv", "name": "Apple TV", "category": "productive", "kind": "streaming",
+      "url": "https://tv.apple.com", "domains": ["tv.apple.com"], "brandColor": "#000000",
+      "confidence": "E", "webSupport": "full", "source": "[1]",
+      "notes": "Web streaming at tv.apple.com. UAE added Sep 2026 via the iCloud+ bundle. Playback happens in the TV app or browser.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"links": {"open": {"template": "https://tv.apple.com/", "verified": true}}},
+      "regions": {"AE": {"confidence": "F"}}
+    }
+  ],
+  "services": [
+    {
+      "id": "swiggy", "name": "Swiggy", "regions": ["IN"], "app_ids": ["swiggy", "swiggy_instamart"],
+      "kind": "mcp", "availability": "available", "docs": "https://mcp.swiggy.com/builders/docs/",
+      "notes": "Swiggy's official agent API (MCP). You sign in to Swiggy yourself with phone + OTP in your phone's browser; your agent gets a per-user token, never your login. Orders are paid by UPI (your UPI app opens) or cash on delivery. Personal use works now; shipping to other users needs Swiggy Builders Club onboarding (allowlisted HTTPS redirect, staging first).",
+      "auth": {"type": "oauth2", "issuer": "https://mcp.swiggy.com", "metadata_path": "/.well-known/oauth-authorization-server",
+               "scope": "mcp:tools", "token_body": "json", "dynamic_registration": true},
+      "payment": {"arg": "paymentMethod", "allowed": ["UPI", "Cash"], "link_field": "bridgeUrl"},
+      "servers": [
+        {"id": "swiggy_food", "name": "Swiggy Food", "app_id": "swiggy", "url": "https://mcp.swiggy.com/food",
+         "journey": "get_addresses → search_restaurants → get_restaurant_menu / search_menu → update_food_cart → get_food_cart → get_payment_options → place_food_order (UPI: open_payment_link, then check_payment_status until terminal, then confirm_order if not confirmed) → track_food_order",
+         "irreversible": ["place_food_order", "create_address", "delete_address"]},
+        {"id": "swiggy_instamart", "name": "Swiggy Instamart", "app_id": "swiggy_instamart", "url": "https://mcp.swiggy.com/im",
+         "journey": "get_addresses → search_products / your_go_to_items → update_cart (replaces the cart) → get_cart → get_payment_options → checkout (UPI: open_payment_link, check_payment_status, confirm_order) → track_order",
+         "irreversible": ["checkout", "create_address", "delete_address"]},
+        {"id": "swiggy_dineout", "name": "Swiggy Dineout", "app_id": "swiggy", "url": "https://mcp.swiggy.com/dineout",
+         "journey": "search_restaurants_dineout → get_restaurant_details → get_available_slots → book_table (paid deals: create_cart, get_payment_options, book_table, open_payment_link) → get_booking_status",
+         "irreversible": ["book_table", "cancel_booking"]}
+      ]
+    },
+    {
+      "id": "zomato", "name": "Zomato", "regions": ["IN"], "app_ids": ["zomato"],
+      "kind": "mcp", "availability": "partner_approval_required",
+      "docs": "https://github.com/Zomato/mcp-server-manifest",
+      "notes": "Zomato's MCP server currently does not allow third-party apps and only accepts the redirect URIs of Claude, ChatGPT, VS Code and Postman. It stays off here until Zomato approves this app and whitelists its redirect URI (then add zomato to PA_ENABLED_SERVICES). Until then your agent uses Zomato's website or hands off to the Zomato app.",
+      "auth": {"type": "oauth2", "issuer": "https://mcp-server.zomato.com", "metadata_path": "/.well-known/oauth-authorization-server",
+               "scope": null, "token_body": "form", "dynamic_registration": true},
+      "payment": {"arg": "payment_method", "allowed": [], "link_field": null},
+      "servers": [
+        {"id": "zomato_food", "name": "Zomato", "app_id": "zomato", "url": "https://mcp-server.zomato.com/mcp",
+         "journey": "Call list_service_tools first; Zomato does not publish its tool list.", "irreversible": []}
+      ]
+    }
+  ],
+  "policy": {
+    "authHosts": [
+      "accounts.google.com", "accounts.youtube.com", "login.microsoftonline.com", "login.live.com", "account.live.com",
+      "login.microsoft.com", "appleid.apple.com", "idmsa.apple.com", "auth.uber.com", "accounts.olacabs.com",
+      "accounts.spotify.com", "www.facebook.com", "m.facebook.com", "auth.netflix.com"
+    ],
+    "authPathPatterns": [
+      "(^|/)(log-?in|sign-?in|sign-?up|register|auth|ap/signin|ap/mfa|ap/cvf|ap/register|ax/claim|oauth2?|sso|otp|two-?factor|2fa|mfa|verify-?otp|account/login|challenge)(/|$|\\?|\\.)"
+    ],
+    "paymentHosts": [
+      "api.razorpay.com", "checkout.razorpay.com", "*.juspay.in", "*.payu.in", "securegw.paytm.in",
+      "securegw-stage.paytm.in", "*.billdesk.com", "*.ccavenue.com", "*.cashfree.com", "mercury.phonepe.com",
+      "mercury-t2.phonepe.com", "mercury-uat.phonepe.com", "pay.google.com", "checkout.stripe.com", "*.paypal.com", "*.adyen.com", "*.checkout.com", "secure.paytabs.com",
+      "secure.telr.com", "*.ngenius-payments.com", "*.afterpay.com", "*.tabby.ai", "*.tamara.co"
+    ],
+    "paymentSchemes": ["upi", "tez", "gpay", "phonepe", "paytmmp", "paytm", "bhim", "credpay", "cred", "mobikwik", "amazonpay"],
+    "upiApps": [
+      {"id": "gpay", "name": "Google Pay", "androidPackage": "com.google.android.apps.nbu.paisa.user", "scheme": "tez"},
+      {"id": "phonepe", "name": "PhonePe", "androidPackage": "com.phonepe.app", "scheme": "phonepe"},
+      {"id": "paytm", "name": "Paytm", "androidPackage": "net.one97.paytm", "scheme": "paytmmp"},
+      {"id": "bhim", "name": "BHIM", "androidPackage": "in.org.npci.upiapp", "scheme": "upi"}
+    ],
+    "irreversibleActionPatterns": [
+      "place (your )?order", "confirm (order|booking|ride|purchase)", "buy now", "book now", "book (ride|cab|ticket|flight|hotel)",
+      "request (ride|uber|trip)", "complete (booking|purchase|order)", "send( message| email)?$", "submit order",
+      "cancel (order|booking|ride|trip|subscription)", "delete", "unsubscribe", "subscribe now", "post$", "publish"
+    ],
+    "paymentActionPatterns": [
+      "^pay\\b", "pay now", "proceed to pay", "make payment", "pay securely", "complete payment", "pay (₹|rs|inr|\\$|aed|a\\$)"
+    ],
+    "sensitiveFieldPatterns": [
+      "password", "passcode", "one-time-code", "otp", "\\bpin\\b", "mpin", "upi.?pin", "cc-number", "cc-csc", "cc-exp",
+      "card.?number", "cardno", "cvv", "cvc", "security.?code", "expiry", "exp-?(month|year)", "cardholder"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "version": "2026.11.01",
+  "currency": "USD",
+  "apps": [
+    {
+      "id": "amazon_us", "name": "Amazon.com", "category": "consumer", "kind": "shopping",
+      "url": "https://www.amazon.com", "domains": ["amazon.com"], "brandColor": "#FF9900",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web shopping: browse, search, Prime, cart, checkout, order tracking, returns, Whole Foods delivery.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.amazon.mShop.android.shopping", "links": {
+        "search": {"template": "https://www.amazon.com/s?k={query}", "params": {"query": "product search"}, "verified": true},
+        "orders": {"template": "https://www.amazon.com/gp/css/order-history", "verified": true}}}
+    },
+    {
+      "id": "uber", "name": "Uber", "category": "consumer", "kind": "ride_hailing",
+      "url": "https://m.uber.com", "domains": ["uber.com", "m.uber.com"], "brandColor": "#000000",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Web ride booking confirmed: request rides, price estimates, schedule rides.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.ubercab", "links": {
+        "ride": {"template": "https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]={dropoff}", "params": {"dropoff": "destination address"}, "verified": true}}}
+    },
+    {
+      "id": "doordash", "name": "DoorDash", "category": "consumer", "kind": "food_delivery",
+      "url": "https://www.doordash.com", "domains": ["doordash.com"], "brandColor": "#FF3008",
+      "confidence": "E", "webSupport": "full", "source": "[1]",
+      "notes": "Web ordering: browse restaurants, place orders, track delivery, DashPass.",
+      "integration": {"mode": "web", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.dd.doordash", "links": {
+        "search": {"template": "https://www.doordash.com/search/store/{query}/", "params": {"query": "dish or restaurant"}, "verified": false}}}
+    },
+    {
+      "id": "netflix", "name": "Netflix", "category": "consumer", "kind": "streaming",
+      "url": "https://www.netflix.com", "domains": ["netflix.com"], "brandColor": "#E50914",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web streaming; downloads are app-only. The agent finds titles and opens them in the Netflix app.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.netflix.mediaclient", "links": {
+        "search": {"template": "https://www.netflix.com/search?q={query}", "params": {"query": "title"}, "verified": true}}}
+    },
+    {
+      "id": "hulu", "name": "Hulu", "category": "consumer", "kind": "streaming",
+      "url": "https://www.hulu.com", "domains": ["hulu.com"], "brandColor": "#1CE783",
+      "confidence": "E", "webSupport": "full", "source": "[1]",
+      "notes": "Full web streaming of TV shows and movies; playback opens in the Hulu app.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.hulu.plus", "links": {"open": {"template": "https://www.hulu.com/hub/home", "verified": false}}}
+    },
+    {
+      "id": "disney_plus", "name": "Disney+", "category": "consumer", "kind": "streaming",
+      "url": "https://www.disneyplus.com", "domains": ["disneyplus.com"], "brandColor": "#113CCF",
+      "confidence": "E", "webSupport": "full", "source": "[1]",
+      "notes": "Full web streaming; downloads require the app.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.disney.disneyplus", "links": {"open": {"template": "https://www.disneyplus.com/", "verified": true}}}
+    },
+    {
+      "id": "spotify", "name": "Spotify", "category": "consumer", "kind": "music",
+      "url": "https://open.spotify.com", "domains": ["open.spotify.com", "spotify.com"], "brandColor": "#1DB954",
+      "confidence": "F", "webSupport": "full", "source": "[1]",
+      "notes": "Full web player; offline downloads require the app. The agent searches and opens music in Spotify.",
+      "integration": {"mode": "handoff", "userAgent": "mobile"},
+      "handoff": {"androidPackage": "com.spotify.music", "links": {
+        "search": {"template": "https://open.spotify.com/search/{query}", "params": {"query": "song, artist or podcast"}, "verified": true}}}
+    }
+  ]
+}

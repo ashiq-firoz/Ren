@@ -51,6 +51,8 @@ dependencies = [
 [project.optional-dependencies]
 browser = ["playwright>=1.45"]
 cloud = ["boto3>=1.34"]
+# Personal Agent memory palace in Neo4j (NEO4J_URI); without it the palace uses the main database
+graph = ["neo4j>=5.20"]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5"]
 
 [tool.pytest.ini_options]

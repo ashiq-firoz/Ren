@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -28,11 +29,30 @@ async def lifespan(app: FastAPI):
     from app.tools.builtin import load_builtin_tools
     from app.tools.mcp_client import mcp_manager
 
+    from app.personal.agent import registry as pa_runs
+
     bus.configure()
     task_manager.reset()
     hub.reset()
     broker.reset()
+    pa_runs.reset()
     await init_db()
+    try:
+        from app.core.db import session_scope
+        from app.services.seed import sync_env_provider
+
+        async with session_scope() as db:
+            await sync_env_provider(db)
+    except Exception:  # noqa: BLE001
+        log.exception("could not sync the environment's model provider into existing workspaces")
+    try:
+        from app.core.db import session_scope
+        from app.services.seed import sync_default_agents
+
+        async with session_scope() as db:
+            await sync_default_agents(db)
+    except Exception:  # noqa: BLE001
+        log.exception("could not add new default agents to existing workspaces")
     loaded = load_builtin_tools()
     from app.tools.base import registry
 
@@ -56,6 +76,10 @@ async def lifespan(app: FastAPI):
             asyncio.create_task(hub.gc_loop(), name="orchestrator-gc"),
             asyncio.create_task(mcp_manager.startup(), name="mcp-startup"),
         ]
+        if os.environ.get("REN_DAYTRADER", "1") != "0":  # the paper day-trading engine (only desks the user started)
+            from app.services.daytrader import daytrader_loop
+
+            background.append(asyncio.create_task(daytrader_loop(), name="daytrader"))
         try:
             yield
         finally:
@@ -93,9 +117,22 @@ def create_app() -> FastAPI:
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["*"],
                        allow_headers=["*"], expose_headers=["Content-Disposition"])
 
-    from app.api import agents, auth, conversations, misc, orgs, policies, providers, schedules, system, tasks, tools
+    from app.api import (
+        agents,
+        auth,
+        conversations,
+        daytrader,
+        misc,
+        orgs,
+        policies,
+        providers,
+        schedules,
+        system,
+        tasks,
+        tools,
+    )
 
-    for r in (auth, orgs, providers, agents, conversations, tasks, schedules, policies, tools, misc, system):
+    for r in (auth, orgs, providers, agents, conversations, tasks, schedules, policies, tools, misc, system, daytrader):
         app.include_router(r.router)
     try:
         from app.api import knowledge
@@ -103,6 +140,9 @@ def create_app() -> FastAPI:
         app.include_router(knowledge.router)
     except Exception:  # noqa: BLE001
         log.exception("knowledge API unavailable")
+    from app.personal import api as personal_api
+
+    app.include_router(personal_api.router)
 
     endpoint = _McpEndpoint(app)
     app.router.routes.append(Route("/mcp", endpoint=endpoint, methods=["GET", "POST", "DELETE"]))

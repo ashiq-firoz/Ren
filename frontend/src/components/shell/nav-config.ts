@@ -4,6 +4,7 @@ import {
   Bot,
   Brain,
   CalendarClock,
+  CandlestickChart,
   FolderOpen,
   LayoutDashboard,
   ListChecks,
@@ -38,6 +39,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/overview", label: "Overview", icon: LayoutDashboard, description: "Live swarm, KPIs and recent work" },
       { href: "/chat", label: "Chat", icon: MessageSquare, description: "Talk to Ren" },
+      { href: "/daytrader", label: "Day Trader", icon: CandlestickChart, description: "Simulated intraday trading desk" },
       { href: "/tasks", label: "Tasks", icon: ListChecks, description: "Everything the swarm is working on" },
       { href: "/schedules", label: "Schedules", icon: CalendarClock, description: "Recurring and one-off work" },
       { href: "/outputs", label: "Outputs", icon: FolderOpen, description: "Files your agents produced" },

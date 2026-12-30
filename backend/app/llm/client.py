@@ -1,4 +1,4 @@
-"""OpenAI-compatible async LLM client (OpenRouter, vLLM, OpenAI, any compatible endpoint).
+"""OpenAI-compatible async LLM client (OpenRouter, NVIDIA, vLLM, OpenAI, any compatible endpoint).
 
 Features:
 - chat completions with native tool calling (or a prompted fallback for models without tool support)
@@ -322,15 +322,17 @@ class LLMClient:
         stop: list[str] | None,
         stream: bool,
         response_format: dict | None,
+        thinking: bool | None = None,
     ) -> dict:
         payload: dict[str, Any] = {"model": model or self.model, "messages": messages}
+        think = self._nvidia_thinking(payload["model"], thinking)
         fallbacks = [m for m in (self.extra.get("fallback_models") or []) if m and m != payload["model"]]
         if self.kind == "openrouter" and fallbacks:
             payload["models"] = [payload["model"], *fallbacks][:3]  # OpenRouter model fallback routing
         if temperature is not None:
             payload["temperature"] = temperature
         if max_tokens:
-            if self.kind == "google":  # thinking tokens count against the cap; tiny caps truncate mid-thought
+            if self.kind == "google" or think:  # thinking tokens count against the cap; tiny caps truncate mid-thought
                 max_tokens = max(max_tokens, 2048)
             payload["max_tokens"] = max_tokens
         if stop:
@@ -344,9 +346,21 @@ class LLMClient:
         if stream:
             payload["stream"] = True
             payload["stream_options"] = {"include_usage": True}
+        if think is not None:
+            payload["chat_template_kwargs"] = {"enable_thinking": think}
         for k, v in (self.extra.get("body") or {}).items():
             payload.setdefault(k, v)
         return payload
+
+    def _nvidia_thinking(self, model: str, thinking: bool | None) -> bool | None:
+        """Nemotron on NVIDIA thinks unless its chat template says otherwise. On by default (agent and orchestrator
+        turns), off for constrained outputs and when the provider sets extra.reasoning_effort = "none".
+        None = leave other models on their own default."""
+        if self.kind != "nvidia" or "nemotron" not in (model or "").lower():
+            return None
+        if self.extra.get("reasoning_effort") == "none":
+            return False
+        return True if thinking is None else thinking
 
     # ------------------------------------------------------------------ chat
     async def chat(
@@ -395,6 +409,7 @@ class LLMClient:
         payload = self._build_payload(
             msgs, model=model, tools=tools_native, tool_choice=tool_choice if tools_native else None,
             temperature=temperature, max_tokens=max_tokens, stop=None, stream=True, response_format=None,
+            thinking=None if not reasoning_effort else reasoning_effort != "none",
         )
         self._apply_reasoning(payload, reasoning_effort)
         result = ChatResult(model=payload["model"])
@@ -409,6 +424,8 @@ class LLMClient:
         attempt = 0
         while True:
             attempt += 1
+            backoff = min(2.0 * 2.5 ** (attempt - 1), 20.0)
+            failed_early = False  # upstream error chunk before any content reached the user → safe to retry
             try:
                 async with http_client().stream(
                     "POST", f"{self.base_url}/chat/completions", headers=self._headers(), json=payload
@@ -419,8 +436,9 @@ class LLMClient:
                             exhausted = _quota_exhausted(resp, body)
                             if exhausted:
                                 raise LLMError(f"{self.name}: {exhausted}", 429, body[:2000])
-                        if resp.status_code in (429, 502, 503) and attempt < 4 and not emitted_any:
-                            await asyncio.sleep(_retry_wait(resp, min(2.0 * 2.5 ** (attempt - 1), 20.0)))
+                        # NVIDIA's hosted models answer bursts of 500 "Failed to generate completions" under load
+                        if resp.status_code in (429, 500, 502, 503, 504) and attempt < 4 and not emitted_any:
+                            await asyncio.sleep(_retry_wait(resp, backoff))
                             continue
                         raise LLMError(
                             f"{self.name}: HTTP {resp.status_code}: {_error_text(body)}", resp.status_code, body[:4000]
@@ -441,6 +459,9 @@ class LLMClient:
                         except json.JSONDecodeError:
                             continue
                         if chunk.get("error"):
+                            if not emitted_any and attempt < 4:
+                                failed_early = True
+                                break
                             err = chunk["error"]
                             raise LLMError(f"{self.name}: {err.get('message') if isinstance(err, dict) else err}")
                         if chunk.get("usage"):
@@ -497,12 +518,20 @@ class LLMClient:
                                     acc["name"] += fn["name"]
                                 if fn.get("arguments"):
                                     acc["args"] += fn["arguments"]
-                break
+                if not failed_early:
+                    break
+                await asyncio.sleep(backoff)
             except (httpx.TimeoutException, httpx.TransportError) as e:
                 if attempt < 3 and not emitted_any:
                     await asyncio.sleep(1.5 * attempt)
-                    continue
-                raise LLMError(f"{self.name}: network error during stream: {e}") from e
+                else:
+                    raise LLMError(f"{self.name}: network error during stream: {e}") from e
+            # retrying: drop what the failed attempt accumulated (nothing of it reached on_delta)
+            tc_acc.clear()
+            content_parts.clear()
+            reasoning_parts.clear()
+            prompted_buffer = ""
+            thoughts = _ThoughtStream() if self.kind == "google" else None
 
         if thoughts is not None:
             tail, rc = thoughts.flush()
@@ -592,7 +621,7 @@ class LLMClient:
         msgs = list(messages)
         payload = self._build_payload(
             msgs, model=model, tools=None, tool_choice=None, temperature=temperature,
-            max_tokens=max_tokens, stop=None, stream=False, response_format=None,
+            max_tokens=max_tokens, stop=None, stream=False, response_format=None, thinking=False,
         )
         if style == "structured_outputs":
             payload["structured_outputs"] = {"choice": choices} if multi <= 1 else {"json": schema}
@@ -664,7 +693,7 @@ class LLMClient:
         for st in attempts:
             payload = self._build_payload(
                 list(messages), model=model, tools=None, tool_choice=None, temperature=temperature,
-                max_tokens=max_tokens, stop=None, stream=False, response_format=None,
+                max_tokens=max_tokens, stop=None, stream=False, response_format=None, thinking=False,
             )
             if st == "structured_outputs":
                 payload["structured_outputs"] = {"json": schema}
@@ -712,6 +741,8 @@ class LLMClient:
                 mid = mid.removeprefix("models/")
                 if _GOOGLE_NON_CHAT.search(mid):
                     continue
+            if self.kind == "nvidia" and _NVIDIA_NON_CHAT.search(mid):
+                continue
             out.append({
                 "id": mid,
                 "name": m.get("name") or mid,
@@ -807,6 +838,9 @@ class LLMClient:
 _GOOGLE_NON_CHAT = re.compile(
     r"embedding|tts|image|banana|veo|lyria|aqa|live|audio|transcribe|robotics|computer-use|deep-research|translate"
 )
+
+
+_NVIDIA_NON_CHAT = re.compile(r"embed|rerank|nvclip|nemotron-parse|reward|video-detector")
 
 
 def _parse_args(raw: str) -> dict[str, Any]:
